@@ -1,10 +1,4 @@
 
-
-
-
-
-
-
 name: Build Clicker Legends 3D APK
 
 on:
@@ -33,11 +27,14 @@ jobs:
 
       - name: Install Android SDK packages
         run: |
-          SDKMANAGER=$(find "$ANDROID_HOME/cmdline-tools" -name sdkmanager -type f | head -n 1)
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
 
-          chmod +x "$SDKMANAGER"
+          if [ ! -x "$SDKMANAGER" ]; then
+            echo "SDK manager missing or not executable"
+            exit 1
+          fi
 
-          yes | "$SDKMANAGER" --sdk_root="$ANDROID_HOME" --licenses
+          yes | "$SDKMANAGER" --sdk_root="$ANDROID_HOME" --licenses || true
 
           "$SDKMANAGER" --sdk_root="$ANDROID_HOME" \
             "platform-tools" \
@@ -66,7 +63,7 @@ jobs:
 
           cp /tmp/godot-templates/templates/* ~/.local/share/godot/export_templates/4.3.stable/
 
-      - name: Find project
+      - name: Find Godot project
         run: |
           PROJECT=$(find . -type f -name project.godot | head -n 1)
 
@@ -77,7 +74,7 @@ jobs:
 
           echo "PROJECT_DIR=$(dirname "$PROJECT")" >> "$GITHUB_ENV"
 
-      - name: Configure Android
+      - name: Configure Android signing
         run: |
           mkdir -p ~/.android
 
@@ -104,10 +101,18 @@ jobs:
             --export-debug "Android" \
             "$GITHUB_WORKSPACE/build/ClickerLegends3D.apk"
 
+      - name: Verify APK
+        run: |
+          if [ ! -s build/ClickerLegends3D.apk ]; then
+            echo "APK was not generated"
+            exit 1
+          fi
+
+          ls -lh build/ClickerLegends3D.apk
+
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: ClickerLegends3D-APK
           path: build/ClickerLegends3D.apk
           if-no-files-found: error
-
