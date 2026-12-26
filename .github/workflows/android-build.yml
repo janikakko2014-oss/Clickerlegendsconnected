@@ -3,6 +3,7 @@
 
 
 
+
 name: Build Clicker Legends 3D APK
 
 on:
@@ -15,39 +16,80 @@ jobs:
   build:
     runs-on: ubuntu-latest
 
-    container:
-      image: barichello/godot-ci:4.3.0
-
     steps:
       - name: Download project
         uses: actions/checkout@v4
 
+      - name: Install Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Install Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android packages
+        run: |
+          sdkmanager "platform-tools" \
+            "platforms;android-34" \
+            "build-tools;34.0.0"
+
+      - name: Install Godot 4.3
+        run: |
+          wget -q https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_linux.x86_64.zip
+          unzip -q Godot_v4.3-stable_linux.x86_64.zip
+          sudo mv Godot_v4.3-stable_linux.x86_64 /usr/local/bin/godot
+          sudo chmod +x /usr/local/bin/godot
+          godot --version
+
+      - name: Install export templates
+        run: |
+          wget -q https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_export_templates.tpz
+          mkdir -p ~/.local/share/godot/export_templates/4.3.stable
+          unzip -q Godot_v4.3-stable_export_templates.tpz -d /tmp/godot-templates
+          cp /tmp/godot-templates/templates/* ~/.local/share/godot/export_templates/4.3.stable/
+
       - name: Find Godot project
         run: |
-          PROJECT_FILE=$(find . -name project.godot -type f | head -n 1)
+          PROJECT_FILE=$(find . -type f -name project.godot | head -n 1)
 
           if [ -z "$PROJECT_FILE" ]; then
             echo "Godot project not found"
             exit 1
           fi
 
-          PROJECT_DIR=$(dirname "$PROJECT_FILE")
-          echo "PROJECT_DIR=$PROJECT_DIR" >> $GITHUB_ENV
-          echo "Found project: $PROJECT_DIR"
+          echo "PROJECT_DIR=$(dirname "$PROJECT_FILE")" >> "$GITHUB_ENV"
 
-      - name: Check Android preset
+      - name: Configure Android export
         run: |
-          if [ ! -f "$PROJECT_DIR/export_presets.cfg" ]; then
-            echo "Android export preset missing"
-            exit 1
-          fi
+          mkdir -p ~/.android
+          keytool -genkeypair -v \
+            -keystore ~/.android/debug.keystore \
+            -storepass android \
+            -alias androiddebugkey \
+            -keypass android \
+            -keyalg RSA \
+            -keysize 2048 \
+            -validity 10000 \
+            -dname "CN=Android Debug,O=Android,C=US"
 
-          echo "Export preset found!"
+          mkdir -p ~/.config/godot
+          cat > ~/.config/godot/editor_settings-4.tres <<EOF
+          [export]
+          android/android_sdk_path = "$ANDROID_HOME"
+          android/debug_keystore = "$HOME/.android/debug.keystore"
+          android/debug_keystore_user = "androiddebugkey"
+          android/debug_keystore_pass = "android"
+          EOF
 
-      - name: Create APK
+      - name: Import project
+        run: |
+          godot --headless --editor --path "$PROJECT_DIR" --quit
+
+      - name: Build APK
         run: |
           mkdir -p build
-
           godot --headless \
             --path "$PROJECT_DIR" \
             --export-debug "Android" \
