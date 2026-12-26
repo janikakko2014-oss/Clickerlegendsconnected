@@ -1,0 +1,26 @@
+name: Build Clicker Legends APK
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install unzip
+        run: sudo apt-get update && sudo apt-get install -y unzip
+
+      - name: Extract project
+        run: |
+          unzip -o ClickerLegends3D.zip -d project
+          find project -maxdepth 3 -type f | head -100
+
+      - name: Upload project inspection
+        uses: actions/upload-artifact@v4
+        with:
+          name: clicker-legends-project
+          path: project/
