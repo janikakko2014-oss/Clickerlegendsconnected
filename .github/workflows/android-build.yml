@@ -4,6 +4,7 @@
 
 
 
+
 name: Build Clicker Legends 3D APK
 
 on:
@@ -16,8 +17,12 @@ jobs:
   build:
     runs-on: ubuntu-latest
 
+    env:
+      ANDROID_HOME: /usr/local/lib/android/sdk
+      ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
+
     steps:
-      - name: Download project
+      - name: Checkout project
         uses: actions/checkout@v4
 
       - name: Install Java
@@ -26,44 +31,56 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Install Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Install Android packages
+      - name: Install Android SDK packages
         run: |
-          sdkmanager "platform-tools" \
+          SDKMANAGER=$(find "$ANDROID_HOME/cmdline-tools" -name sdkmanager -type f | head -n 1)
+
+          chmod +x "$SDKMANAGER"
+
+          yes | "$SDKMANAGER" --sdk_root="$ANDROID_HOME" --licenses
+
+          "$SDKMANAGER" --sdk_root="$ANDROID_HOME" \
+            "platform-tools" \
             "platforms;android-34" \
             "build-tools;34.0.0"
 
       - name: Install Godot 4.3
         run: |
           wget -q https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_linux.x86_64.zip
+
           unzip -q Godot_v4.3-stable_linux.x86_64.zip
+
           sudo mv Godot_v4.3-stable_linux.x86_64 /usr/local/bin/godot
+
           sudo chmod +x /usr/local/bin/godot
+
           godot --version
 
-      - name: Install export templates
+      - name: Install Godot export templates
         run: |
           wget -q https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_export_templates.tpz
+
           mkdir -p ~/.local/share/godot/export_templates/4.3.stable
+
           unzip -q Godot_v4.3-stable_export_templates.tpz -d /tmp/godot-templates
+
           cp /tmp/godot-templates/templates/* ~/.local/share/godot/export_templates/4.3.stable/
 
-      - name: Find Godot project
+      - name: Find project
         run: |
-          PROJECT_FILE=$(find . -type f -name project.godot | head -n 1)
+          PROJECT=$(find . -type f -name project.godot | head -n 1)
 
-          if [ -z "$PROJECT_FILE" ]; then
-            echo "Godot project not found"
+          if [ -z "$PROJECT" ]; then
+            echo "ERROR: project.godot not found"
             exit 1
           fi
 
-          echo "PROJECT_DIR=$(dirname "$PROJECT_FILE")" >> "$GITHUB_ENV"
+          echo "PROJECT_DIR=$(dirname "$PROJECT")" >> "$GITHUB_ENV"
 
-      - name: Configure Android export
+      - name: Configure Android
         run: |
           mkdir -p ~/.android
+
           keytool -genkeypair -v \
             -keystore ~/.android/debug.keystore \
             -storepass android \
@@ -74,22 +91,14 @@ jobs:
             -validity 10000 \
             -dname "CN=Android Debug,O=Android,C=US"
 
-          mkdir -p ~/.config/godot
-          cat > ~/.config/godot/editor_settings-4.tres <<EOF
-          [export]
-          android/android_sdk_path = "$ANDROID_HOME"
-          android/debug_keystore = "$HOME/.android/debug.keystore"
-          android/debug_keystore_user = "androiddebugkey"
-          android/debug_keystore_pass = "android"
-          EOF
-
       - name: Import project
         run: |
           godot --headless --editor --path "$PROJECT_DIR" --quit
 
-      - name: Build APK
+      - name: Export APK
         run: |
           mkdir -p build
+
           godot --headless \
             --path "$PROJECT_DIR" \
             --export-debug "Android" \
@@ -100,3 +109,5 @@ jobs:
         with:
           name: ClickerLegends3D-APK
           path: build/ClickerLegends3D.apk
+          if-no-files-found: error
+
