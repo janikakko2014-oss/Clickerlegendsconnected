@@ -26,16 +26,43 @@ var camera_pitch := -0.22
 var touch_look_id := -1
 var last_touch := Vector2.ZERO
 var world_time := 0.0
+var music_player: AudioStreamPlayer
+var sfx_player: AudioStreamPlayer
+var music_enabled := true
+var sfx_enabled := true
+var total_coins := 0
+var quest_progress := 0
+var quest_target := 20
+var quest_reward := 40
+var combo_count := 0
+var combo_timer := 0.0
+var bonus_day := ""
+var bonus_claimed := false
+var level_label: Label
+var quest_label: Label
+var sound_button: Button
+var save_timer := 0.0
 
 func _ready() -> void:
+	randomize()
+	_load_game()
+	_setup_audio()
 	_build_world()
 	_build_player()
 	_build_hud()
 	_spawn_coin_field()
 	_update_hud()
+	_show_message("WELCOME BACK, LEGEND!")
 
 func _process(delta: float) -> void:
 	world_time += delta
+	save_timer += delta
+	combo_timer = maxf(0.0, combo_timer - delta)
+	if combo_timer <= 0.0:
+		combo_count = 0
+	if save_timer >= 12.0:
+		save_timer = 0.0
+		_save_game()
 	if player and camera:
 		var target := player.global_position + Vector3(0, 2.0, 0)
 		var offset := Vector3(sin(camera_yaw) * 7.0, 3.4 + camera_pitch * 3.0, cos(camera_yaw) * 7.0)
@@ -249,10 +276,24 @@ func _spawn_coin(pos: Vector3, value: int) -> void:
 func _on_coin_body_entered(body: Node3D, area: Area3D) -> void:
 	if body == player and is_instance_valid(area):
 		var value: int = area.get_meta("value", 1)
-		coins += value * power
+		var earned := value * power
+		coins += earned
+		total_coins += earned
+		quest_progress += 1
+		combo_count += 1
+		combo_timer = 2.0
 		area.queue_free()
+		_play_pickup()
 		_update_hud()
-		_show_message("+%d COINS!" % (value * power))
+		if quest_progress >= quest_target:
+			coins += quest_reward
+			quest_progress = 0
+			_show_message("QUEST COMPLETE! +%d BONUS COINS" % quest_reward)
+		elif combo_count >= 5:
+			_show_message("✦ %d COIN COMBO! +%d" % [combo_count, earned])
+		else:
+			_show_message("+%d COINS!" % earned)
+		_save_game()
 
 func _build_hud() -> void:
 	hud = CanvasLayer.new()
@@ -265,7 +306,15 @@ func _build_hud() -> void:
 	top.add_child(coins_label)
 	gems_label = _make_label("  💎 0", 25)
 	top.add_child(gems_label)
-	var title := _make_label("CLICKER LEGENDS 3D", 21)
+	level_label = _make_label("LEVEL 1", 17)
+	level_label.anchor_left = 1
+	level_label.anchor_right = 1
+	level_label.offset_left = -125
+	level_label.offset_right = -18
+	level_label.offset_top = 18
+	level_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	hud.add_child(level_label)
+	var title := _make_label("✦ CLICKER LEGENDS 3D ✦", 22)
 	title.anchor_left = 0.5
 	title.anchor_right = 0.5
 	title.offset_left = -150
@@ -311,6 +360,20 @@ func _build_hud() -> void:
 	var skin_button := _make_button("🎨  SKINS", 20)
 	skin_button.pressed.connect(_toggle_panel.bind("skins"))
 	controls.add_child(skin_button)
+	sound_button = _make_button("♫  MUSIC: ON", 16)
+	sound_button.pressed.connect(_toggle_music)
+	controls.add_child(sound_button)
+	quest_label = _make_label("QUEST  0 / 20  •  REWARD 40", 14)
+	quest_label.anchor_left = 0.5
+	quest_label.anchor_right = 0.5
+	quest_label.anchor_top = 1
+	quest_label.anchor_bottom = 1
+	quest_label.offset_left = -160
+	quest_label.offset_right = 160
+	quest_label.offset_top = -34
+	quest_label.offset_bottom = -8
+	quest_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	hud.add_child(quest_label)
 	var info := _make_label("MOVE: LEFT STICK     LOOK: DRAG RIGHT SIDE", 13)
 	info.anchor_top = 1
 	info.anchor_bottom = 1
@@ -339,6 +402,8 @@ func _make_button(text_value: String, font_size: int) -> Button:
 	button.text = text_value
 	button.add_theme_font_size_override("font_size", font_size)
 	button.custom_minimum_size = Vector2(128, 54)
+	button.focus_mode = Control.FOCUS_NONE
+	button.pressed.connect(_play_click)
 	var style := StyleBoxFlat.new()
 	style.bg_color = Color(0.08, 0.22, 0.42, 0.94)
 	style.border_color = Color(0.35, 0.78, 1.0)
@@ -348,6 +413,10 @@ func _make_button(text_value: String, font_size: int) -> Button:
 	var hover := style.duplicate()
 	hover.bg_color = Color(0.12, 0.38, 0.65, 1)
 	button.add_theme_stylebox_override("hover", hover)
+	var pressed_style := style.duplicate()
+	pressed_style.bg_color = Color(0.04, 0.13, 0.27, 1)
+	pressed_style.border_color = Color(1.0, 0.82, 0.3)
+	button.add_theme_stylebox_override("pressed", pressed_style)
 	return button
 
 func _make_panel(heading: String) -> Panel:
@@ -389,12 +458,12 @@ func _make_panel(heading: String) -> Panel:
 
 func _build_shop_contents() -> void:
 	var column := shop_panel.get_child(0) as VBoxContainer
-	var desc := _make_label("UPGRADE YOUR COIN POWER", 16)
+	var desc := _make_label("POWER UP YOUR LEGEND", 18)
 	column.add_child(desc)
-	var power_button := _make_button("⚡  COIN POWER  |  BUY: 50", 18)
+	var power_button := _make_button("⚡  COIN POWER  |  BUY: %d" % (50 * power), 18)
 	power_button.pressed.connect(_buy_power)
 	column.add_child(power_button)
-	var speed_button := _make_button("🏃  SPEED BOOST  |  BUY: 75", 18)
+	var speed_button := _make_button("🏃  SPEED BOOST  |  BUY: %d" % (75 + int((speed - 8.0) * 35.0)), 18)
 	speed_button.pressed.connect(_buy_speed)
 	column.add_child(speed_button)
 	var gem_button := _make_button("💎  DAILY BONUS  |  CLAIM", 18)
@@ -417,27 +486,41 @@ func _toggle_panel(which: String) -> void:
 	skins_panel.visible = which == "skins" and not skins_panel.visible
 
 func _buy_power() -> void:
-	if coins >= 50:
-		coins -= 50
+	var cost := 50 * power
+	if coins >= cost:
+		coins -= cost
 		power += 1
+		_play_purchase()
 		_update_hud()
 		_show_message("COIN POWER LEVEL %d!" % power)
+		_save_game()
 	else:
-		_show_message("NEED 50 COINS!")
+		_show_message("NEED %d COINS!" % cost)
 
 func _buy_speed() -> void:
-	if coins >= 75:
-		coins -= 75
+	var cost := 75 + int((speed - 8.0) * 35.0)
+	if coins >= cost:
+		coins -= cost
 		speed += 1.5
+		_play_purchase()
 		_update_hud()
 		_show_message("SPEED UPGRADED!")
+		_save_game()
 	else:
-		_show_message("NEED 75 COINS!")
+		_show_message("NEED %d COINS!" % cost)
 
 func _claim_bonus() -> void:
+	var today := Time.get_date_string_from_system()
+	if bonus_day == today and bonus_claimed:
+		_show_message("DAILY BONUS ALREADY CLAIMED!")
+		return
+	bonus_day = today
+	bonus_claimed = true
 	gems += 10
+	_play_purchase()
 	_update_hud()
-	_show_message("+10 GEMS!")
+	_show_message("+10 GEMS! DAILY REWARD")
+	_save_game()
 
 func _select_skin(index: int) -> void:
 	if not owned_skins[index]:
@@ -451,7 +534,9 @@ func _select_skin(index: int) -> void:
 	_apply_skin()
 	_update_hud()
 	_show_message("%s EQUIPPED!" % SKIN_NAMES[index])
+	_play_purchase()
 	_refresh_skin_buttons()
+	_save_game()
 
 func _refresh_skin_buttons() -> void:
 	var column := skins_panel.get_child(0) as VBoxContainer
@@ -467,6 +552,10 @@ func _update_hud() -> void:
 	if coins_label:
 		coins_label.text = "🪙 %s" % _format_number(coins)
 		gems_label.text = "💎 %s" % _format_number(gems)
+	if level_label:
+		level_label.text = "LEVEL %d" % (1 + int(sqrt(float(total_coins) / 100.0)))
+	if quest_label:
+		quest_label.text = "QUEST  %d / %d  •  REWARD %d" % [quest_progress, quest_target, quest_reward]
 
 func _format_number(value: int) -> String:
 	if value >= 1000000:
@@ -482,3 +571,117 @@ func _show_message(text_value: String) -> void:
 		if is_instance_valid(message_label):
 			message_label.text = ""
 	)
+
+
+func _setup_audio() -> void:
+	music_player = AudioStreamPlayer.new()
+	music_player.volume_db = -13.0
+	add_child(music_player)
+	sfx_player = AudioStreamPlayer.new()
+	sfx_player.volume_db = -3.0
+	add_child(sfx_player)
+	music_player.stream = _make_music()
+	if music_enabled:
+		music_player.play()
+
+func _make_tone(frequency: float, duration: float, volume: float) -> AudioStreamWAV:
+	var rate := 22050
+	var count := int(rate * duration)
+	var bytes := PackedByteArray()
+	bytes.resize(count * 2)
+	for i in range(count):
+		var t := float(i) / float(rate)
+		var envelope := minf(1.0, t * 45.0) * pow(maxf(0.0, 1.0 - t / duration), 1.5)
+		var sample := sin(TAU * frequency * t) * envelope * volume
+		bytes.encode_s16(i * 2, int(clampf(sample, -1.0, 1.0) * 32767.0))
+	var stream := AudioStreamWAV.new()
+	stream.format = AudioStreamWAV.FORMAT_16_BITS
+	stream.mix_rate = rate
+	stream.data = bytes
+	return stream
+
+func _make_music() -> AudioStreamWAV:
+	var rate := 22050
+	var notes := [261.63, 329.63, 392.0, 329.63, 293.66, 349.23, 440.0, 349.23, 261.63, 329.63, 392.0, 523.25, 440.0, 392.0, 349.23, 293.66]
+	var note_len := 0.34
+	var count := int(rate * note_len * notes.size())
+	var bytes := PackedByteArray()
+	bytes.resize(count * 2)
+	for i in range(count):
+		var t := float(i) / float(rate)
+		var idx := int(t / note_len) % notes.size()
+		var local_t := fmod(t, note_len)
+		var freq: float = notes[idx]
+		var envelope := minf(1.0, local_t * 16.0) * (0.72 + 0.28 * sin(PI * local_t / note_len))
+		var sample := (sin(TAU * freq * t) * 0.10 + sin(TAU * freq * 0.5 * t) * 0.045 + sin(TAU * notes[(idx + 4) % notes.size()] * 0.5 * t) * 0.025) * envelope
+		bytes.encode_s16(i * 2, int(clampf(sample, -1.0, 1.0) * 32767.0))
+	var stream := AudioStreamWAV.new()
+	stream.format = AudioStreamWAV.FORMAT_16_BITS
+	stream.mix_rate = rate
+	stream.data = bytes
+	stream.loop_mode = AudioStreamWAV.LOOP_FORWARD
+	stream.loop_begin = 0
+	stream.loop_end = count
+	return stream
+
+func _play_click() -> void:
+	if sfx_enabled and sfx_player:
+		sfx_player.stream = _make_tone(620.0, 0.075, 0.18)
+		sfx_player.play()
+
+func _play_pickup() -> void:
+	if sfx_enabled and sfx_player:
+		sfx_player.stream = _make_tone(880.0 + float(quest_progress % 5) * 90.0, 0.14, 0.24)
+		sfx_player.play()
+
+func _play_purchase() -> void:
+	if sfx_enabled and sfx_player:
+		sfx_player.stream = _make_tone(1046.5, 0.2, 0.26)
+		sfx_player.play()
+
+func _toggle_music() -> void:
+	music_enabled = not music_enabled
+	if music_enabled:
+		if music_player and not music_player.playing:
+			music_player.play()
+	elif music_player:
+		music_player.stop()
+	if sound_button:
+		sound_button.text = "♫  MUSIC: ON" if music_enabled else "♫  MUSIC: OFF"
+
+func _save_game() -> void:
+	var cfg := ConfigFile.new()
+	cfg.set_value("game", "coins", coins)
+	cfg.set_value("game", "gems", gems)
+	cfg.set_value("game", "total_coins", total_coins)
+	cfg.set_value("game", "power", power)
+	cfg.set_value("game", "speed", speed)
+	cfg.set_value("game", "selected_skin", selected_skin)
+	cfg.set_value("game", "owned_skins", owned_skins)
+	cfg.set_value("game", "bonus_day", bonus_day)
+	cfg.set_value("game", "bonus_claimed", bonus_claimed)
+	cfg.set_value("game", "quest_progress", quest_progress)
+	cfg.set_value("audio", "music_enabled", music_enabled)
+	cfg.save("user://clicker_legends_save.cfg")
+
+func _load_game() -> void:
+	var cfg := ConfigFile.new()
+	if cfg.load("user://clicker_legends_save.cfg") != OK:
+		return
+	coins = maxi(0, int(cfg.get_value("game", "coins", 0)))
+	gems = maxi(0, int(cfg.get_value("game", "gems", 0)))
+	total_coins = maxi(0, int(cfg.get_value("game", "total_coins", 0)))
+	power = clampi(int(cfg.get_value("game", "power", 1)), 1, 999)
+	speed = clampf(float(cfg.get_value("game", "speed", 8.0)), 4.0, 30.0)
+	selected_skin = clampi(int(cfg.get_value("game", "selected_skin", 0)), 0, SKIN_NAMES.size() - 1)
+	owned_skins = cfg.get_value("game", "owned_skins", [true, false, false, false, false, false])
+	if owned_skins.size() != SKIN_NAMES.size():
+		owned_skins = [true, false, false, false, false, false]
+	bonus_day = str(cfg.get_value("game", "bonus_day", ""))
+	bonus_claimed = bool(cfg.get_value("game", "bonus_claimed", false))
+	quest_progress = clampi(int(cfg.get_value("game", "quest_progress", 0)), 0, quest_target - 1)
+	music_enabled = bool(cfg.get_value("audio", "music_enabled", true))
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST or what == NOTIFICATION_APPLICATION_PAUSED:
+		_save_game()
