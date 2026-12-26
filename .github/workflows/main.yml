@@ -1,0 +1,20 @@
+name: Clicker Legends Build
+
+on:
+  workflow_dispatch:
+
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check ZIP
+        run: |
+          unzip -t ClickerLegends3D.zip
+          unzip -l ClickerLegends3D.zip
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ClickerLegends-ZIP
+          path: ClickerLegends3D.zip
