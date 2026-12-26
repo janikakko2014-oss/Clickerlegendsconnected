@@ -1,71 +1,93 @@
 
 name: Build Clicker Legends 3D APK
 
+
+name: Clicker Legends 3D - Android APK
+
 on:
   workflow_dispatch:
   push:
-    branches:
-      - main
+    branches: [main]
 
 jobs:
   build:
     runs-on: ubuntu-latest
 
-    container:
-      image: barichello/godot-ci:4.4.1
-
     steps:
-      - name: Download repository
+      - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Find and extract ZIP
-        shell: bash
+      - name: Install Godot
         run: |
-          set -e
-          mkdir -p project
+          sudo apt-get update
+          sudo apt-get install -y unzip wget openjdk-17-jdk
 
-          ZIP=$(find . -type f -name "ClickerLegends3D.zip" -print -quit)
+          wget -q https://github.com/godotengine/godot/releases/download/4.4.1-stable/Godot_v4.4.1-stable_linux.x86_64.zip
+          unzip -q Godot_v4.4.1-stable_linux.x86_64.zip
+          sudo mv Godot_v4.4.1-stable_linux.x86_64 /usr/local/bin/godot
+          sudo chmod +x /usr/local/bin/godot
 
+      - name: Locate and extract project
+        run: |
+          ZIP=$(find . -type f -name "*.zip" -print -quit)
           if [ -z "$ZIP" ]; then
-            echo "ERROR: ClickerLegends3D.zip not found"
-            find . -maxdepth 4 -type f
+            echo "No project ZIP found"
             exit 1
           fi
 
-          echo "Found: $ZIP"
+          mkdir -p project
           unzip -o -q "$ZIP" -d project
 
-          PROJECT_FILE=$(find project -name project.godot -print -quit)
+          PROJECT=$(find project -name project.godot -print -quit)
 
-          if [ -z "$PROJECT_FILE" ]; then
-            echo "ERROR: project.godot not found"
-            find project -maxdepth 4 -type f
+          if [ -z "$PROJECT" ]; then
+            echo "Godot project not found"
             exit 1
           fi
 
-          echo "PROJECT_DIR=$(dirname "$PROJECT_FILE")" >> "$GITHUB_ENV"
+          echo "PROJECT_DIR=$(dirname "$PROJECT")" >> "$GITHUB_ENV"
 
-      - name: Import Godot project
-        shell: bash
+      - name: Download Android export templates
         run: |
-          godot --headless --editor \
-            --path "$PROJECT_DIR" --quit
+          mkdir -p ~/.local/share/godot/export_templates/4.4.1.stable
+          wget -q https://github.com/godotengine/godot/releases/download/4.4.1-stable/Godot_v4.4.1-stable_export_templates.tpz -O templates.tpz
+          unzip -q templates.tpz -d templates
+          mv templates/templates/* ~/.local/share/godot/export_templates/4.4.1.stable/
 
-      - name: Check Android export preset
-        shell: bash
+      - name: Create Android export preset
         run: |
-          if [ ! -f "$PROJECT_DIR/export_presets.cfg" ]; then
-            echo "ERROR: Android export preset is missing"
-            exit 1
-          fi
+          cat > "$PROJECT_DIR/export_presets.cfg" <<'EOF'
+          [preset.0]
+          name="Android"
+          platform="Android"
+          runnable=true
+          dedicated_server=false
+          custom_features=""
+          export_filter="all_resources"
+          include_filter=""
+          exclude_filter=""
+          export_path="build/ClickerLegends3D.apk"
+
+          [preset.0.options]
+          custom_template/debug=""
+          custom_template/release=""
+          gradle_build/use_gradle_build=false
+          package/unique_name="com.puppe.clickerlegends3d"
+          package/name="Clicker Legends 3D"
+          package/signed=true
+          version/code=1
+          version/name="1.0"
+          EOF
+
+      - name: Import project
+        run: |
+          godot --headless --editor --path "$PROJECT_DIR" --quit
 
       - name: Build APK
-        shell: bash
         run: |
           mkdir -p build
-          godot --headless \
-            --path "$PROJECT_DIR" \
-            --export-release "Android" \
+          godot --headless --path "$PROJECT_DIR" \
+            --export-debug "Android" \
             build/ClickerLegends3D.apk
 
       - name: Upload APK
@@ -74,4 +96,3 @@ jobs:
           name: ClickerLegends3D-APK
           path: build/ClickerLegends3D.apk
           if-no-files-found: error
-
