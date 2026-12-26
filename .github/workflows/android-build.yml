@@ -1,10 +1,8 @@
 
-name: Build Clicker Legends 3D APK
 
-on
-name: Clicker Legends 3D - Robust APK Build
+name: Clicker Legends 3D APK
 
-on:
+"on":
   workflow_dispatch:
   push:
     branches:
@@ -13,130 +11,133 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: clicker-legends-android-build
-  cancel-in-progress: false
-
 jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 45
 
-    env:
-      ANDROID_HOME: /usr/local/lib/android/sdk
-      ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
-
     steps:
-      - name: Checkout repository
+      - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Show build environment
-        run: |
-          echo "Starting Clicker Legends 3D build"
-          echo "Runner: $RUNNER_OS"
-          echo "Workspace: $GITHUB_WORKSPACE"
-          df -h
-
-      - name: Install Java
+      - name: Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
 
       - name: Install Android SDK
-        shell: bash
         run: |
-          set -euo pipefail
+          SDK="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
 
-          SDKMANAGER=$(find "$ANDROID_HOME/cmdline-tools" \
-            -type f -name sdkmanager -print -quit)
-
-          if [ -z "$SDKMANAGER" ]; then
-            echo "ERROR: Android SDK manager missing"
-            find "$ANDROID_HOME" -maxdepth 4 -type f | head -100
+          if [ ! -x "$SDK" ]; then
+            echo "SDK manager missing"
             exit 1
           fi
 
-          if [ ! -x "$SDKMANAGER" ]; then
-            echo "ERROR: SDK manager is not executable"
-            exit 1
-          fi
+          yes | "$SDK" --licenses || true
 
-          set +o pipefail
-          yes | "$SDKMANAGER" \
-            --sdk_root="$ANDROID_HOME" --licenses
-          set -o pipefail
-
-          "$SDKMANAGER" --sdk_root="$ANDROID_HOME" \
+          "$SDK" \
             "platform-tools" \
             "platforms;android-34" \
             "build-tools;34.0.0"
 
-          echo "ANDROID SDK READY"
-
-      - name: Install Godot 4.3
+      - name: Install Godot
         run: |
-          set -euo pipefail
-
           cd "$RUNNER_TEMP"
-
-          wget -q -O godot.zip \
-            https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_linux.x86_64.zip
-
-          unzip -q godot.zip
-
-          sudo install -m 755 \
-            Godot_v4.3-stable_linux.x86_64 \
-            /usr/local/bin/godot
-
+          wget -q https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_linux.x86_64.zip
+          unzip -q Godot_v4.3-stable_linux.x86_64.zip
+          sudo install -m 755 Godot_v4.3-stable_linux.x86_64 /usr/local/bin/godot
           godot --version
 
-      - name: Install Godot export templates
+      - name: Install templates
         run: |
-          set -euo pipefail
-
           cd "$RUNNER_TEMP"
+          wget -q https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_export_templates.tpz
+          mkdir -p ~/.local/share/godot/export_templates/4.3.stable
+          unzip -q Godot_v4.3-stable_export_templates.tpz -d /tmp/godot-templates
+          cp /tmp/godot-templates/templates/* ~/.local/share/godot/export_templates/4.3.stable/
 
-          wget -q -O templates.tpz \
-            https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_export_templates.tpz
-
-          mkdir -p \
-            "$HOME/.local/share/godot/export_templates/4.3.stable"
-
-          unzip -q templates.tpz -d godot-templates
-
-          cp godot-templates/templates/* \
-            "$HOME/.local/share/godot/export_templates/4.3.stable/"
-
-          echo "EXPORT TEMPLATES INSTALLED"
-
-      - name: Find or extract Godot project
-        shell: bash
+      - name: Find and extract project
         run: |
           set -euo pipefail
 
-          PROJECT=""
+          PROJECT=$(find . -type f -name project.godot -not -path './.git/*' | head -n 1)
 
-          # First check for an already extracted project.
-          PROJECT=$(find "$GITHUB_WORKSPACE" \
-            -type f -name project.godot \
-            -not -path '*/.git/*' \
-            -print -quit)
-
-          # If missing, inspect and extract every ZIP.
           if [ -z "$PROJECT" ]; then
-            echo "Searching repository ZIP files..."
+            ZIP=$(find . -type f -iname '*.zip' -not -path './.git/*' | head -n 1)
 
-            INDEX=0
+            if [ -z "$ZIP" ]; then
+              echo "No project or ZIP found"
+              exit 1
+            fi
 
-            while IFS= read -r -d '' ZIP; do
-              INDEX=$((INDEX + 1))
+            mkdir -p "$RUNNER_TEMP/project"
+            unzip -oq "$ZIP" -d "$RUNNER_TEMP/project"
 
-              DEST="$RUNNER_TEMP/project-$INDEX"
+            PROJECT=$(find "$RUNNER_TEMP/project" -type f -name project.godot | head -n 1)
+          fi
 
-              mkdir -p "$DEST"
+          if [ -z "$PROJECT" ]; then
+            echo "Godot project not found inside ZIP"
+            exit 1
+          fi
 
-              echo "Extracting: $ZIP"
+          echo "PROJECT_DIR=$(dirname "$PROJECT")" >> "$GITHUB_ENV"
+
+      - name: Validate Android preset
+        run: |
+          test -f "$PROJECT_DIR/export_presets.cfg"
+          grep -q 'name="Android"' "$PROJECT_DIR/export_presets.cfg"
+
+      - name: Configure signing
+        run: |
+          mkdir -p ~/.android ~/.config/godot
+
+          keytool -genkeypair -v \
+            -keystore ~/.android/debug.keystore \
+            -storepass android \
+            -alias androiddebugkey \
+            -keypass android \
+            -keyalg RSA \
+            -keysize 2048 \
+            -validity 10000 \
+            -dname "CN=Android Debug,O=Android,C=US"
+
+          cat > ~/.config/godot/editor_settings-4.tres <<EOF
+          [resource]
+          export/android/android_sdk_path = "$ANDROID_HOME"
+          export/android/debug_keystore = "$HOME/.android/debug.keystore"
+          export/android/debug_keystore_user = "androiddebugkey"
+          export/android/debug_keystore_pass = "android"
+          EOF
+
+      - name: Import project
+        run: |
+          godot --headless --editor --path "$PROJECT_DIR" --quit
+
+      - name: Build APK
+        run: |
+          mkdir -p build
+
+          godot --headless \
+            --path "$PROJECT_DIR" \
+            --export-debug "Android" \
+            "$GITHUB_WORKSPACE/build/ClickerLegends3D.apk"
+
+      - name: Verify APK
+        run: |
+          test -s build/ClickerLegends3D.apk
+          "$ANDROID_HOME/build-tools/34.0.0/aapt" dump badging build/ClickerLegends3D.apk
+          ls -lh build/ClickerLegends3D.apk
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: ClickerLegends3D-APK
+          path: build/ClickerLegends3D.apk
+          if-no-files-found: error
+          retention-days: 14
 
               if ! unzip -oq "$ZIP" -d "$DEST"; then
                 echo "WARNING: Could not extract $ZIP"
