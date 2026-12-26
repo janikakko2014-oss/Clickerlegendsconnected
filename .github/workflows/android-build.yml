@@ -123,7 +123,7 @@ jobs:
           mkdir -p "$HOME/.android" "$HOME/.config/godot"
           keytool -genkeypair -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
           cat > "$HOME/.config/godot/editor_settings-4.tres" <<EOF
-          [gd_resource type="EditorSettings" format=3]
+          [godot_resource type="EditorSettings" format=3]
 
           [resource]
           export/android/android_sdk_path = "$ANDROID_HOME"
@@ -133,10 +133,20 @@ jobs:
           export/android/debug_keystore_pass = "android"
           EOF
 
-      - name: Import Godot project
+      - name: Prepare Android project settings and template
         shell: bash
         run: |
           set -euo pipefail
+
+          if ! grep -q '^textures/vram_compression/import_etc2_astc=' "$PROJECT_DIR/project.godot"; then
+            if grep -q '^\[rendering\]' "$PROJECT_DIR/project.godot"; then
+              sed -i '/^\[rendering\]/a textures/vram_compression/import_etc2_astc=true' "$PROJECT_DIR/project.godot"
+            else
+              printf '\n[rendering]\ntextures/vram_compression/import_etc2_astc=true\n' >> "$PROJECT_DIR/project.godot"
+            fi
+          fi
+
+          godot --headless --editor --path "$PROJECT_DIR" --install-android-build-template --quit
           godot --headless --editor --path "$PROJECT_DIR" --quit
 
       - name: Export APK
