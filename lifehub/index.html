@@ -200,6 +200,7 @@ const familyClient = window.supabase && window.supabase.createClient
 let familyUser=null,familyProfile=null,familyAdmin=false,familyProfiles=[],familyMessages=[],familyUnreadCount=0;
 let familyChannel=null,familyChannelUser=null,familyAuthBound=false,familyRefreshing=false;
 let familyPendingEmail="",familyPendingName="";
+let familyCommandHistory=[];
 
 function family(){
   const hero='<section class="family-hero"><div style="font-size:10px;font-weight:900;letter-spacing:.14em;color:#dce5ff">LIFEHUB FAMILY</div><h2>One place to reach each other.</h2><p>Send a request or an announcement. Members who join LifeHub can receive it in their inbox.</p></section>';
@@ -223,6 +224,7 @@ function family(){
   return hero
    +'<section class="card"><div class="head"><div><h2>'+ic("check")+' Account</h2><div class="sub">'+esc(familyProfile?.display_name||"LifeHub member")+' · '+(familyAdmin?'Admin access':'Member access')+'</div></div><button class="secondary" data-action="family-signout">Sign out</button></div><form id="familyProfileForm" class="family-form"><label class="family-note" for="familyDisplayName">DISPLAY NAME</label><input class="input" id="familyDisplayName" maxlength="40" minlength="2" value="'+esc(familyProfile?.display_name||"")+'" required><button class="secondary full" type="submit">Save profile</button></form><button class="secondary full" data-action="family-refresh">'+ic("refresh")+' Refresh family inbox</button><button class="secondary full" data-action="family-enable-alerts">'+ic("spark")+' Enable phone alerts</button><p class="family-note">Live alerts work while LifeHub is open and connected. Alerts when the app is fully closed need a separate push-notification service.</p></section>'
    +adminPanel
+   +(familyAdmin?familyCommandConsole():"")
    +'<section class="card"><div class="head"><div><h2>'+ic("book")+' Inbox</h2><div class="sub">'+incoming.length+' received message'+(incoming.length===1?'':'s')+'</div></div></div>'+familyMessageList(incoming,true)+'</section>'
    +(familyAdmin?'<section class="card"><div class="head"><div><h2>'+ic("arrow")+' Sent messages</h2><div class="sub">'+sent.length+' sent</div></div></div>'+familyMessageList(sent,false)+'</section>':'');
 }
@@ -388,7 +390,93 @@ async function familySendMessage(form){
   document.getElementById("familyBody").value="";
   toast("Message sent");await familyRefresh(true);
 }
-async function familyUpdateMessage(idValue,status){
+async 
+function familyCommandConsole(){
+  return '<section class="card"><div class="head"><div><h2>⌘ Admin command console</h2><div class="sub">Run family-management commands as the signed-in admin.</div></div><span class="family-status">Console</span></div><div id="familyCommandOutput" role="log" aria-live="polite" style="min-height:86px;max-height:210px;overflow:auto;padding:12px;border-radius:14px;background:var(--surface2);font:12px/1.6 ui-monospace,monospace;white-space:pre-wrap"><span style="color:var(--muted)">Type /help to see commands.</span></div><form id="familyCommandForm" class="family-form" style="margin-top:12px"><input class="input" id="familyCommandInput" maxlength="1200" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="/announce Family dinner at 18:00" aria-label="Admin command" required><button class="primary full" type="submit">Run command</button></form><p class="family-note">Commands send real messages to family accounts. Check the recipient and text before running them.</p></section>';
+}
+function familyCommandPrint(line){
+  familyCommandHistory.push(String(line));
+  if(familyCommandHistory.length>30)familyCommandHistory.shift();
+  const out=document.getElementById("familyCommandOutput");
+  if(out){out.textContent=familyCommandHistory.join("\\n");out.scrollTop=out.scrollHeight;}
+}
+async function familyRunCommand(form){
+  form.preventDefault();
+  if(!familyAdmin||!familyUser||!familyClient){toast("Admin access required");return;}
+  const input=document.getElementById("familyCommandInput");
+  const raw=String(input?.value||"").trim();
+  if(!raw)return;
+  if(input)input.value="";
+  familyCommandPrint("> "+raw);
+  const split=raw.match(/^\\/(\\w+)(?:\\s+([\\s\\S]*))?$/);
+  if(!split){familyCommandPrint("Invalid command. Type /help.");return;}
+  const command=split[1].toLowerCase(),arg=(split[2]||"").trim();
+  if(command==="help"){
+    familyCommandPrint("Available commands:");
+    familyCommandPrint("/announce <message> — send to every other family member");
+    familyCommandPrint("/notify <exact member name> <message> — send privately");
+    familyCommandPrint("/users — list family members");
+    familyCommandPrint("/requests — list unread requests sent to you");
+    familyCommandPrint("/approve <message id> — approve a request sent to you");
+    familyCommandPrint("/decline <message id> — decline a request sent to you");
+    familyCommandPrint("/log — show this console session's recent commands");
+    familyCommandPrint("/clear — clear this console");
+    familyCommandPrint("Ban/unban are not enabled: access restrictions need server-side policies, not a client-only command.");
+    return;
+  }
+  if(command==="clear"){familyCommandHistory=[];const out=document.getElementById("familyCommandOutput");if(out)out.textContent="Console cleared.";return;}
+  if(command==="log"){familyCommandPrint("Recent console history:");familyCommandHistory.slice(-12).forEach(line=>{const out=document.getElementById("familyCommandOutput");if(out){out.textContent=familyCommandHistory.join("\\n");out.scrollTop=out.scrollHeight;}});return;}
+  if(command==="users"){
+    if(!familyProfiles.length){familyCommandPrint("No family members are registered yet.");return;}
+    familyProfiles.forEach(p=>familyCommandPrint((p.id===familyUser.id?"[ADMIN] ":"[MEMBER] ")+p.display_name+" · "+p.id));
+    return;
+  }
+  if(command==="requests"){
+    const requests=familyMessages.filter(m=>m.recipient_id===familyUser.id&&m.kind==="request"&&m.status==="unread");
+    if(!requests.length){familyCommandPrint("No unread requests are waiting for you.");return;}
+    requests.forEach(m=>familyCommandPrint(m.id+" · "+m.sender_name+": "+m.title+" — "+m.body));
+    return;
+  }
+  if(command==="announce"){
+    if(!arg){familyCommandPrint("Usage: /announce <message>");return;}
+    const recipients=familyProfiles.filter(p=>p.id!==familyUser.id);
+    if(!recipients.length){familyCommandPrint("No other family accounts exist yet.");return;}
+    const rows=recipients.map(p=>({sender_id:familyUser.id,recipient_id:p.id,sender_name:familyProfile?.display_name||"LifeHub admin",title:"Family announcement",body:arg.slice(0,1500),kind:"announcement"}));
+    const {error}=await familyClient.from("lifehub_messages").insert(rows);
+    if(error){familyCommandPrint("Failed: "+error.message);return;}
+    familyCommandPrint("Announcement sent to "+rows.length+" family member(s).");
+    await familyRefresh(true);return;
+  }
+  if(command==="notify"){
+    const firstSpace=arg.indexOf(" ");
+    if(firstSpace<1||!arg.slice(firstSpace+1).trim()){familyCommandPrint("Usage: /notify <exact member name> <message>");return;}
+    const targetName=arg.slice(0,firstSpace).trim().toLowerCase(),message=arg.slice(firstSpace+1).trim();
+    const matches=familyProfiles.filter(p=>p.id!==familyUser.id&&p.display_name.toLowerCase()===targetName);
+    if(matches.length!==1){familyCommandPrint(matches.length?"More than one member has that name. Use a unique display name.":"Member not found. Use /users.");return;}
+    const target=matches[0];
+    const {error}=await familyClient.from("lifehub_messages").insert({sender_id:familyUser.id,recipient_id:target.id,sender_name:familyProfile?.display_name||"LifeHub admin",title:"LifeHub notification",body:message.slice(0,1500),kind:"announcement"});
+    if(error){familyCommandPrint("Failed: "+error.message);return;}
+    familyCommandPrint("Notification sent to "+target.display_name+".");
+    await familyRefresh(true);return;
+  }
+  if(command==="approve"||command==="decline"){
+    if(!arg){familyCommandPrint("Usage: /"+command+" <message id>");return;}
+    const request=familyMessages.find(m=>m.id===arg&&m.recipient_id===familyUser.id&&m.kind==="request"&&m.status==="unread");
+    if(!request){familyCommandPrint("Request not found in your unread inbox. Use /requests to list requests.");return;}
+    const status=command==="approve"?"approved":"declined";
+    const {error}=await familyClient.from("lifehub_messages").update({status,read_at:new Date().toISOString()}).eq("id",request.id).eq("recipient_id",familyUser.id);
+    if(error){familyCommandPrint("Failed: "+error.message);return;}
+    familyCommandPrint("Request "+status+".");
+    await familyRefresh(true);return;
+  }
+  if(command==="ban"||command==="unban"){
+    familyCommandPrint("Not enabled. Server-enforced access controls must be added before member access can be changed safely.");
+    return;
+  }
+  familyCommandPrint("Unknown command. Type /help.");
+}
+
+function familyUpdateMessage(idValue,status){
   if(!familyUser||!familyClient)return;
   const {error}=await familyClient.from("lifehub_messages").update({status,read_at:new Date().toISOString()}).eq("id",idValue).eq("recipient_id",familyUser.id);
   if(error){toast(error.message||"Could not update message");return;}
@@ -419,7 +507,7 @@ function setMode(m){clearInterval(timer);timer=null;if(!DUR[m])return;data.focus
 function timerToggle(){if(data.focus.end>Date.now()){data.focus.left=left();data.focus.end=0;clearInterval(timer);timer=null}else{let n=left()||DUR[data.focus.mode];data.focus.left=n;data.focus.end=Date.now()+n*1000;timer=setInterval(timerTick,300)}save();updateTimer()}
 function timerReset(){clearInterval(timer);timer=null;data.focus.end=0;data.focus.left=DUR[data.focus.mode]||1500;save();updateTimer()}
 main.addEventListener("click",e=>{let v=e.target.closest("[data-view]");if(v){go(v.dataset.view);return}let b=e.target.closest("[data-action]");if(!b)return;let a=b.dataset.action,di=b.dataset.id;if(a==="task-toggle")taskToggle(di);else if(a==="task-delete"){data.tasks=data.tasks.filter(t=>t.id!==di);save();render();toast("Task removed")}else if(a==="filter"){filter=b.dataset.filter;render()}else if(a==="habit-toggle")habitToggle(di);else if(a==="habit-add")addHabitSheet();else if(a==="note-new"){let n={id:id(),title:"Untitled note",text:""};data.notes.unshift(n);data.activeNote=n.id;save();render();setTimeout(()=>document.getElementById("noteTitle")?.focus(),50)}else if(a==="note-select"){data.activeNote=di;save();render()}else if(a==="note-delete"){if(confirm("Delete this note?")){data.notes=data.notes.filter(x=>x.id!==di);data.activeNote=data.notes[0]?.id||null;save();render();toast("Note deleted")}}else if(a==="mode")setMode(b.dataset.mode);else if(a==="timer-toggle")timerToggle();else if(a==="timer-reset")timerReset();else if(a==="explore-locate")requestExploreLocation();else if(a==="explore-weather")loadExploreWeather();else if(a==="map-street")setExploreMapMode("street");else if(a==="map-satellite")setExploreMapMode("satellite");else if(a==="map-radar")setExploreMapMode("radar");else if(a==="place-filter"){nearbyFilter=b.dataset.filter;renderNearbyPlaces()}else if(a==="family-signout")familySignOut();else if(a==="family-enable-alerts")familyEnableAlerts();else if(a==="family-refresh")familyRefresh(false);else if(a==="family-resend-code")familyResendCode();else if(a==="family-message-read")familyUpdateMessage(di,"read");else if(a==="family-message-approve")familyUpdateMessage(di,"approved");else if(a==="family-message-decline")familyUpdateMessage(di,"declined")});
-main.addEventListener("submit",e=>{if(e.target.id==="taskForm"){e.preventDefault();addTask(document.getElementById("taskInput").value);document.getElementById("taskInput")?.focus()}if(e.target.id==="habitForm"){e.preventDefault();let n=document.getElementById("habitInput").value.trim();if(n){data.habits.push({id:id(),name:n,dates:[]});save();closeSheet();render();toast("Habit added")}}if(e.target.id==="familyLoginForm"){e.preventDefault();familySignIn()}if(e.target.id==="familySignupForm"){e.preventDefault();familySignUp()}if(e.target.id==="familyVerifyForm"){familyVerifyCode(e.target)}if(e.target.id==="familyProfileForm"){familySaveProfile(e.target)}if(e.target.id==="familyMessageForm"){familySendMessage(e.target)}});
+main.addEventListener("submit",e=>{if(e.target.id==="taskForm"){e.preventDefault();addTask(document.getElementById("taskInput").value);document.getElementById("taskInput")?.focus()}if(e.target.id==="habitForm"){e.preventDefault();let n=document.getElementById("habitInput").value.trim();if(n){data.habits.push({id:id(),name:n,dates:[]});save();closeSheet();render();toast("Habit added")}}if(e.target.id==="familyLoginForm"){e.preventDefault();familySignIn()}if(e.target.id==="familySignupForm"){e.preventDefault();familySignUp()}if(e.target.id==="familyVerifyForm"){familyVerifyCode(e.target)}if(e.target.id==="familyProfileForm"){familySaveProfile(e.target)}if(e.target.id==="familyMessageForm"){familySendMessage(e.target)}if(e.target.id==="familyCommandForm"){familyRunCommand(e.target)}});
 main.addEventListener("input",e=>{if(e.target.id==="noteTitle"||e.target.id==="noteText"){let n=activeNote();if(!n)return;if(e.target.id==="noteTitle")n.title=e.target.value||"Untitled note";else n.text=e.target.value;let c=document.getElementById("noteCount");if(c)c.textContent=(n.text||"").length+" characters";let s=document.getElementById("noteSaved");if(s)s.textContent="Saving…";clearTimeout(noteTimer);noteTimer=setTimeout(()=>{save();let z=document.getElementById("noteSaved");if(z)z.textContent="Saved on this device";document.querySelectorAll(".note-tab").forEach((el,i)=>{if(data.notes[i]?.id===n.id)el.textContent=n.title||"Untitled"})},350)}});
 document.querySelectorAll(".nav button").forEach(b=>b.addEventListener("click",()=>go(b.dataset.view)));
 document.getElementById("themeBtn").addEventListener("click",()=>{data.theme=data.theme==="dark"?"light":"dark";save();setTheme();toast(data.theme==="dark"?"Dark theme on":"Light theme on")});
