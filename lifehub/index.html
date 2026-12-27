@@ -390,7 +390,6 @@ async function familySendMessage(form){
   document.getElementById("familyBody").value="";
   toast("Message sent");await familyRefresh(true);
 }
-async 
 function familyCommandConsole(){
   return '<section class="card"><div class="head"><div><h2>⌘ Admin command console</h2><div class="sub">Run family-management commands as the signed-in admin.</div></div><span class="family-status">Console</span></div><div id="familyCommandOutput" role="log" aria-live="polite" style="min-height:86px;max-height:210px;overflow:auto;padding:12px;border-radius:14px;background:var(--surface2);font:12px/1.6 ui-monospace,monospace;white-space:pre-wrap"><span style="color:var(--muted)">Type /help to see commands.</span></div><form id="familyCommandForm" class="family-form" style="margin-top:12px"><input class="input" id="familyCommandInput" maxlength="1200" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="/announce Family dinner at 18:00" aria-label="Admin command" required><button class="primary full" type="submit">Run command</button></form><p class="family-note">Commands send real messages to family accounts. Check the recipient and text before running them.</p></section>';
 }
@@ -398,7 +397,7 @@ function familyCommandPrint(line){
   familyCommandHistory.push(String(line));
   if(familyCommandHistory.length>30)familyCommandHistory.shift();
   const out=document.getElementById("familyCommandOutput");
-  if(out){out.textContent=familyCommandHistory.join("\\n");out.scrollTop=out.scrollHeight;}
+  if(out){out.textContent=familyCommandHistory.join("\n");out.scrollTop=out.scrollHeight;}
 }
 async function familyRunCommand(form){
   form.preventDefault();
@@ -408,7 +407,7 @@ async function familyRunCommand(form){
   if(!raw)return;
   if(input)input.value="";
   familyCommandPrint("> "+raw);
-  const split=raw.match(/^\\/(\\w+)(?:\\s+([\\s\\S]*))?$/);
+  const split=raw.match(/^\/(\w+)(?:\s+([\s\S]*))?$/);
   if(!split){familyCommandPrint("Invalid command. Type /help.");return;}
   const command=split[1].toLowerCase(),arg=(split[2]||"").trim();
   if(command==="help"){
@@ -425,7 +424,7 @@ async function familyRunCommand(form){
     return;
   }
   if(command==="clear"){familyCommandHistory=[];const out=document.getElementById("familyCommandOutput");if(out)out.textContent="Console cleared.";return;}
-  if(command==="log"){familyCommandPrint("Recent console history:");familyCommandHistory.slice(-12).forEach(line=>{const out=document.getElementById("familyCommandOutput");if(out){out.textContent=familyCommandHistory.join("\\n");out.scrollTop=out.scrollHeight;}});return;}
+  if(command==="log"){familyCommandPrint("Recent command output is shown above. The console keeps up to 30 lines for this session.");return;}
   if(command==="users"){
     if(!familyProfiles.length){familyCommandPrint("No family members are registered yet.");return;}
     familyProfiles.forEach(p=>familyCommandPrint((p.id===familyUser.id?"[ADMIN] ":"[MEMBER] ")+p.display_name+" · "+p.id));
@@ -476,7 +475,7 @@ async function familyRunCommand(form){
   familyCommandPrint("Unknown command. Type /help.");
 }
 
-function familyUpdateMessage(idValue,status){
+async function familyUpdateMessage(idValue,status){
   if(!familyUser||!familyClient)return;
   const {error}=await familyClient.from("lifehub_messages").update({status,read_at:new Date().toISOString()}).eq("id",idValue).eq("recipient_id",familyUser.id);
   if(error){toast(error.message||"Could not update message");return;}
