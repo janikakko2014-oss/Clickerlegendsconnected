@@ -42,6 +42,7 @@ var level_label: Label
 var quest_label: Label
 var sound_button: Button
 var save_timer := 0.0
+var expansion: Node
 
 func _ready() -> void:
 	randomize()
@@ -50,6 +51,11 @@ func _ready() -> void:
 	_build_world()
 	_build_player()
 	_build_hud()
+	expansion = Node.new()
+	expansion.name = "GameExpansion"
+	expansion.set_script(preload("res://game_expansion.gd"))
+	add_child(expansion)
+	expansion.call("setup", self)
 	_spawn_coin_field()
 	_update_hud()
 	_show_message("WELCOME BACK, LEGEND!")
@@ -276,10 +282,13 @@ func _spawn_coin(pos: Vector3, value: int) -> void:
 func _on_coin_body_entered(body: Node3D, area: Area3D) -> void:
 	if body == player and is_instance_valid(area):
 		var value: int = area.get_meta("value", 1)
-		var earned := value * power
+		var multiplier := expansion.call("get_coin_multiplier") if expansion else 1.0
+		var earned := maxi(1, int(round(float(value * power) * float(multiplier))))
 		coins += earned
 		total_coins += earned
 		quest_progress += 1
+		if expansion:
+			expansion.call("on_coin_collected", earned)
 		combo_count += 1
 		combo_timer = 2.0
 		area.queue_free()
@@ -490,6 +499,8 @@ func _buy_power() -> void:
 	if coins >= cost:
 		coins -= cost
 		power += 1
+		if expansion:
+			expansion.call("on_upgrade_bought")
 		_play_purchase()
 		_update_hud()
 		_show_message("COIN POWER LEVEL %d!" % power)
@@ -502,6 +513,8 @@ func _buy_speed() -> void:
 	if coins >= cost:
 		coins -= cost
 		speed += 1.5
+		if expansion:
+			expansion.call("on_upgrade_bought")
 		_play_purchase()
 		_update_hud()
 		_show_message("SPEED UPGRADED!")
@@ -547,6 +560,8 @@ func _refresh_skin_buttons() -> void:
 func _jump() -> void:
 	if player and player.is_on_floor():
 		player.velocity.y = jump_power
+		if expansion:
+			expansion.call("on_jump")
 
 func _update_hud() -> void:
 	if coins_label:
