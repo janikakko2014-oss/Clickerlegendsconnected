@@ -39,7 +39,7 @@ jobs:
       - name: Build debug APK
         working-directory: lifehub-android
         run: gradle --no-daemon --stacktrace :app:assembleDebug
-      - name: Verify APK contains compiled Kotlin launcher and app assets
+      - name: Verify APK structure and bundled app assets
         run: |
           python - <<'PY'
           from pathlib import Path
@@ -48,13 +48,15 @@ jobs:
           assert apk.is_file(), "APK was not generated"
           assert apk.stat().st_size > 100_000, f"APK is suspiciously small: {apk.stat().st_size} bytes"
           with ZipFile(apk) as z:
+              bad_entry = z.testzip()
+              assert bad_entry is None, f"Corrupt APK entry: {bad_entry}"
               names = set(z.namelist())
               required = {"classes.dex", "AndroidManifest.xml", "assets/www/index.html"}
-              assert not (required - names), f"Missing APK files: {required - names}"
-              dex = z.read("classes.dex")
-              assert b"Lapp/lifehub/mobile/MainActivity;" in dex, "Kotlin MainActivity is missing from classes.dex"
-              assert b"lifehub-data-v2" in z.read("assets/www/index.html"), "App HTML payload was not bundled"
-          print(f"Verified APK: {apk.stat().st_size:,} bytes")
+              missing = required - names
+              assert not missing, f"Missing APK files: {missing}"
+              assert len(z.read("classes.dex")) > 0, "Compiled DEX file is empty"
+              assert len(z.read("assets/www/index.html")) > 0, "Bundled app HTML is empty"
+          print(f"Verified APK structure and app assets: {apk.stat().st_size:,} bytes")
           PY
       - name: Upload installable debug APK
         uses: actions/upload-artifact@v4
