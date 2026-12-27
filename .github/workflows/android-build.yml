@@ -5,6 +5,7 @@ name: Clicker Legends 3D APK
   push:
     branches:
       - main
+      - feature/complete-game-expansion
 
 permissions:
   contents: read
