@@ -1,11 +1,15 @@
 package app.lifehub.mobile
 
 import android.app.Activity
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Color
 import android.os.Bundle
+import android.os.Build
 import android.view.View
 import android.view.WindowManager
 import android.webkit.GeolocationPermissions
@@ -20,6 +24,8 @@ class MainActivity : Activity() {
     private var geoCallback: GeolocationPermissions.Callback? = null
     private var geoOrigin: String? = null
     private val geoRequestCode = 4107
+    private val notificationRequestCode = 4108
+    private val notificationChannelId = "lifehub_family_messages"
 
     @Suppress("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -108,6 +114,51 @@ class MainActivity : Activity() {
                     putExtra(Intent.EXTRA_TEXT, text)
                 }
                 startActivity(Intent.createChooser(send, title.take(120)))
+            }
+        }
+
+        @JavascriptInterface
+        fun requestNotifications() {
+            runOnUiThread {
+                if (Build.VERSION.SDK_INT >= 33 &&
+                    checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+                ) {
+                    requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), notificationRequestCode)
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun showNotification(title: String, body: String) {
+            runOnUiThread {
+                if (Build.VERSION.SDK_INT >= 33 &&
+                    checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+                ) return@runOnUiThread
+
+                val manager = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
+                if (Build.VERSION.SDK_INT >= 26) {
+                    val channel = NotificationChannel(
+                        notificationChannelId,
+                        "LifeHub family messages",
+                        NotificationManager.IMPORTANCE_DEFAULT
+                    )
+                    channel.description = "Requests and announcements from LifeHub family members"
+                    manager.createNotificationChannel(channel)
+                }
+
+                val builder = if (Build.VERSION.SDK_INT >= 26) {
+                    Notification.Builder(this@MainActivity, notificationChannelId)
+                } else {
+                    Notification.Builder(this@MainActivity)
+                }
+                val notification = builder
+                    .setSmallIcon(android.R.drawable.ic_dialog_info)
+                    .setContentTitle(title.take(80))
+                    .setContentText(body.take(180))
+                    .setStyle(Notification.BigTextStyle().bigText(body.take(600)))
+                    .setAutoCancel(true)
+                    .build()
+                manager.notify((System.currentTimeMillis() % Int.MAX_VALUE).toInt(), notification)
             }
         }
     }
