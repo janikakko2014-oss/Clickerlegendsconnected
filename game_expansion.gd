@@ -365,7 +365,7 @@ func _equip_pet(pet_id: String) -> void:
 func _build_worlds() -> void:
 	_add_text("Choose a world. Each world increases the coins you earn.", 17)
 	for i in range(WORLD_NAMES.size()):
-		var unlocked := _get_stat("total_coins") >= WORLD_COSTS[i]
+		var unlocked: bool = _get_stat("total_coins") >= int(WORLD_COSTS[i])
 		var status := "CURRENT" if world_index == i else ("UNLOCKED" if unlocked else "NEED %s LIFETIME COINS" % _format_number(WORLD_COSTS[i]))
 		_add_action("%s  •  x%.2f  •  %s" % [WORLD_NAMES[i].to_upper(), WORLD_MULTIPLIERS[i], status], _switch_world.bind(i), not unlocked or world_index == i)
 
@@ -402,9 +402,10 @@ func _apply_world() -> void:
 	if world_label is Label:
 		world_label.text = WORLD_NAMES[world_index].to_upper()
 
-func _make_world_material(color: Color) -> StandardMaterial3D:
+func _make_world_material(color: Color, metallic: float = 0.0) -> StandardMaterial3D:
 	var material := StandardMaterial3D.new()
 	material.albedo_color = color
+	material.metallic = clampf(metallic, 0.0, 1.0)
 	material.roughness = 0.82
 	return material
 
