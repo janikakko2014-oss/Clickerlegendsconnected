@@ -149,6 +149,12 @@ jobs:
 
           godot --headless --editor --path "$PROJECT_DIR" --install-android-build-template --quit
           godot --headless --editor --path "$PROJECT_DIR" --quit
+          godot --headless --path "$PROJECT_DIR" --quit-after 3 > "$RUNNER_TEMP/game-start.log" 2>&1 || { cat "$RUNNER_TEMP/game-start.log"; exit 1; }
+          cat "$RUNNER_TEMP/game-start.log"
+          if grep -E 'SCRIPT ERROR:|Parse Error:|Invalid call|Invalid get index' "$RUNNER_TEMP/game-start.log"; then
+            echo "Game startup reported a runtime script error."
+            exit 1
+          fi
 
       - name: Export APK
         shell: bash
