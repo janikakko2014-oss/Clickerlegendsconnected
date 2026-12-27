@@ -56,6 +56,30 @@ jobs:
       - name: Build Play release bundle
         working-directory: lifehub-android
         run: gradle --no-daemon --stacktrace :app:bundleRelease
+      - name: Build installable Android APK
+        working-directory: lifehub-android
+        run: gradle --no-daemon --stacktrace :app:assembleDebug
+      - name: Verify installable APK
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          from zipfile import ZipFile
+          apk = Path("lifehub-android/app/build/outputs/apk/debug/app-debug.apk")
+          assert apk.is_file(), "Debug APK was not generated"
+          with ZipFile(apk) as z:
+              assert z.testzip() is None, "APK archive is corrupt"
+              names = set(z.namelist())
+              assert "AndroidManifest.xml" in names, "APK manifest missing"
+              assert any(n.startswith("classes") and n.endswith(".dex") for n in names), "APK DEX missing"
+          print(f"Verified installable debug APK: {apk.stat().st_size:,} bytes")
+          PY
+      - name: Upload installable APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: LifeHub-Android-APK
+          path: lifehub-android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 30
       - name: Verify Android App Bundle
         run: |
           python - <<'PY'
