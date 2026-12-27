@@ -448,7 +448,7 @@ async function familyRunCommand(form){
     await familyRefresh(true);return;
   }
   if(command==="notify"){
-    const quoted=arg.match(/^"([^"]+)"\\s+([\\s\\S]+)$/),firstSpace=arg.indexOf(" ");
+    const quoted=arg.match(/^"([^"]+)"\s+([\s\S]+)$/),firstSpace=arg.indexOf(" ");
     if(!quoted&&(firstSpace<1||!arg.slice(firstSpace+1).trim())){familyCommandPrint('Usage: /notify "<member name>" <message>');return;}
     const targetName=(quoted?quoted[1]:arg.slice(0,firstSpace)).trim().toLowerCase(),message=(quoted?quoted[2]:arg.slice(firstSpace+1)).trim();
     const matches=familyProfiles.filter(p=>p.id!==familyUser.id&&p.display_name.toLowerCase()===targetName);
