@@ -5,6 +5,7 @@ name: Clicker Legends 3D APK
   push:
     branches:
       - main
+      - feature/complete-game-expansion
 
 permissions:
   contents: read
@@ -123,7 +124,7 @@ jobs:
           mkdir -p "$HOME/.android" "$HOME/.config/godot"
           keytool -genkeypair -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
           cat > "$HOME/.config/godot/editor_settings-4.tres" <<EOF
-          [godot_resource type="EditorSettings" format=3]
+          [gd_resource type="EditorSettings" format=3]
 
           [resource]
           export/android/android_sdk_path = "$ANDROID_HOME"
@@ -148,6 +149,12 @@ jobs:
 
           godot --headless --editor --path "$PROJECT_DIR" --install-android-build-template --quit
           godot --headless --editor --path "$PROJECT_DIR" --quit
+          godot --headless --path "$PROJECT_DIR" --quit-after 3 > "$RUNNER_TEMP/game-start.log" 2>&1 || { cat "$RUNNER_TEMP/game-start.log"; exit 1; }
+          cat "$RUNNER_TEMP/game-start.log"
+          if grep -E 'SCRIPT ERROR:|Parse Error:|Invalid call|Invalid get index' "$RUNNER_TEMP/game-start.log"; then
+            echo "Game startup reported a runtime script error."
+            exit 1
+          fi
 
       - name: Export APK
         shell: bash

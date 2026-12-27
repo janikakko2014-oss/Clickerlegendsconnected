@@ -42,6 +42,7 @@ var level_label: Label
 var quest_label: Label
 var sound_button: Button
 var save_timer := 0.0
+var expansion: Node
 
 func _ready() -> void:
 	randomize()
@@ -50,6 +51,11 @@ func _ready() -> void:
 	_build_world()
 	_build_player()
 	_build_hud()
+	expansion = Node.new()
+	expansion.name = "GameExpansion"
+	expansion.set_script(preload("res://game_expansion.gd"))
+	add_child(expansion)
+	expansion.call("setup", self)
 	_spawn_coin_field()
 	_update_hud()
 	_show_message("WELCOME BACK, LEGEND!")
@@ -100,7 +106,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif not event.pressed and event.index == touch_look_id:
 			touch_look_id = -1
 	elif event is InputEventScreenDrag and event.index == touch_look_id:
-		var delta := event.position - last_touch
+		var delta: Vector2 = event.position - last_touch
 		last_touch = event.position
 		camera_yaw -= delta.x * 0.006
 		camera_pitch = clamp(camera_pitch - delta.y * 0.003, -0.75, 0.25)
@@ -276,10 +282,13 @@ func _spawn_coin(pos: Vector3, value: int) -> void:
 func _on_coin_body_entered(body: Node3D, area: Area3D) -> void:
 	if body == player and is_instance_valid(area):
 		var value: int = area.get_meta("value", 1)
-		var earned := value * power
+		var multiplier: float = float(expansion.call("get_coin_multiplier")) if expansion else 1.0
+		var earned := maxi(1, int(round(float(value * power) * float(multiplier))))
 		coins += earned
 		total_coins += earned
 		quest_progress += 1
+		if expansion:
+			expansion.call("on_coin_collected", earned)
 		combo_count += 1
 		combo_timer = 2.0
 		area.queue_free()
@@ -297,6 +306,7 @@ func _on_coin_body_entered(body: Node3D, area: Area3D) -> void:
 
 func _build_hud() -> void:
 	hud = CanvasLayer.new()
+	hud.name = "HUD"
 	add_child(hud)
 	var top := HBoxContainer.new()
 	top.position = Vector2(18, 14)
@@ -314,6 +324,16 @@ func _build_hud() -> void:
 	level_label.offset_top = 18
 	level_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	hud.add_child(level_label)
+	var world_label := _make_label("EMERALD ISLE", 15)
+	world_label.name = "WorldName"
+	world_label.anchor_left = 0.5
+	world_label.anchor_right = 0.5
+	world_label.offset_left = -120
+	world_label.offset_right = 120
+	world_label.offset_top = 30
+	world_label.offset_bottom = 52
+	world_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	hud.add_child(world_label)
 	var title := _make_label("✦ CLICKER LEGENDS 3D ✦", 22)
 	title.anchor_left = 0.5
 	title.anchor_right = 0.5
@@ -327,7 +347,7 @@ func _build_hud() -> void:
 	message_label.anchor_right = 0.5
 	message_label.offset_left = -160
 	message_label.offset_right = 160
-	message_label.offset_top = 70
+	message_label.offset_top = 140
 	message_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	hud.add_child(message_label)
 	joystick = JOYSTICK_SCRIPT.new()
@@ -490,6 +510,8 @@ func _buy_power() -> void:
 	if coins >= cost:
 		coins -= cost
 		power += 1
+		if expansion:
+			expansion.call("on_upgrade_bought")
 		_play_purchase()
 		_update_hud()
 		_show_message("COIN POWER LEVEL %d!" % power)
@@ -502,6 +524,8 @@ func _buy_speed() -> void:
 	if coins >= cost:
 		coins -= cost
 		speed += 1.5
+		if expansion:
+			expansion.call("on_upgrade_bought")
 		_play_purchase()
 		_update_hud()
 		_show_message("SPEED UPGRADED!")
@@ -547,6 +571,8 @@ func _refresh_skin_buttons() -> void:
 func _jump() -> void:
 	if player and player.is_on_floor():
 		player.velocity.y = jump_power
+		if expansion:
+			expansion.call("on_jump")
 
 func _update_hud() -> void:
 	if coins_label:
@@ -662,6 +688,7 @@ func _save_game() -> void:
 	cfg.set_value("game", "bonus_claimed", bonus_claimed)
 	cfg.set_value("game", "quest_progress", quest_progress)
 	cfg.set_value("audio", "music_enabled", music_enabled)
+	cfg.set_value("audio", "sfx_enabled", sfx_enabled)
 	cfg.save("user://clicker_legends_save.cfg")
 
 func _load_game() -> void:
@@ -681,6 +708,7 @@ func _load_game() -> void:
 	bonus_claimed = bool(cfg.get_value("game", "bonus_claimed", false))
 	quest_progress = clampi(int(cfg.get_value("game", "quest_progress", 0)), 0, quest_target - 1)
 	music_enabled = bool(cfg.get_value("audio", "music_enabled", true))
+	sfx_enabled = bool(cfg.get_value("audio", "sfx_enabled", true))
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST or what == NOTIFICATION_APPLICATION_PAUSED:
