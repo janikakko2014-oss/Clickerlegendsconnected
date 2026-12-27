@@ -53,6 +53,18 @@ jobs:
           mkdir -p lifehub-android/app/src/main/assets/www
           cp -R lifehub/. lifehub-android/app/src/main/assets/www/
           test -s lifehub-android/app/src/main/assets/www/index.html
+      - name: Validate LifeHub JavaScript
+        run: |
+          python - <<'PY'
+          import re
+          from pathlib import Path
+          html = Path("lifehub/index.html").read_text(encoding="utf-8")
+          scripts = re.findall(r'<script(?:\\s[^>]*)?>(.*?)</script>', html, re.I | re.S)
+          inline = [item for item in scripts if item.strip()]
+          assert len(inline) == 1, f"Expected one inline app script, found {len(inline)}"
+          Path("/tmp/lifehub-app.js").write_text(inline[0], encoding="utf-8")
+          PY
+          node --check /tmp/lifehub-app.js
       - name: Build Play release bundle
         working-directory: lifehub-android
         run: gradle --no-daemon --stacktrace :app:bundleRelease
