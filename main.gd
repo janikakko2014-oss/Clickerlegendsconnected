@@ -106,7 +106,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif not event.pressed and event.index == touch_look_id:
 			touch_look_id = -1
 	elif event is InputEventScreenDrag and event.index == touch_look_id:
-		var delta := event.position - last_touch
+		var delta: Vector2 = event.position - last_touch
 		last_touch = event.position
 		camera_yaw -= delta.x * 0.006
 		camera_pitch = clamp(camera_pitch - delta.y * 0.003, -0.75, 0.25)
@@ -282,7 +282,7 @@ func _spawn_coin(pos: Vector3, value: int) -> void:
 func _on_coin_body_entered(body: Node3D, area: Area3D) -> void:
 	if body == player and is_instance_valid(area):
 		var value: int = area.get_meta("value", 1)
-		var multiplier := expansion.call("get_coin_multiplier") if expansion else 1.0
+		var multiplier: float = float(expansion.call("get_coin_multiplier")) if expansion else 1.0
 		var earned := maxi(1, int(round(float(value * power) * float(multiplier))))
 		coins += earned
 		total_coins += earned
