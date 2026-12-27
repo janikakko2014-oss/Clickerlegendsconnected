@@ -59,7 +59,12 @@ class MainActivity : Activity(), SensorEventListener {
 
         webView = createLifeHubWebView()
         setContentView(webView)
-        loadLifeHubPage(webView)
+        val callbackUri = intent?.data
+        if (callbackUri?.scheme == "app.lifehub.mobile" && callbackUri.host == "auth" && callbackUri.path == "/callback") {
+            loadLifeHubPage(webView, callbackUri)
+        } else {
+            loadLifeHubPage(webView)
+        }
         updateWidget()
     }
 
@@ -125,8 +130,26 @@ class MainActivity : Activity(), SensorEventListener {
         }
     }
 
-    private fun loadLifeHubPage(target: WebView) {
-        target.loadUrl("file:///android_asset/www/index.html")
+    private fun loadLifeHubPage(target: WebView, callbackUri: android.net.Uri? = null) {
+        val base = "file:///android_asset/www/index.html"
+        if (callbackUri == null) {
+            target.loadUrl(base)
+            return
+        }
+        // Forward Supabase PKCE query codes or token fragments to supabase-js.
+        val query = callbackUri.encodedQuery?.let { "?$it" } ?: ""
+        val fragment = callbackUri.encodedFragment?.let { "#$it" } ?: ""
+        target.loadUrl(base + query + fragment)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        val callbackUri = intent.data
+        if (::webView.isInitialized && callbackUri?.scheme == "app.lifehub.mobile" &&
+            callbackUri.host == "auth" && callbackUri.path == "/callback") {
+            loadLifeHubPage(webView, callbackUri)
+        }
     }
 
     private fun recoverLifeHubWebView(oldView: WebView) {
