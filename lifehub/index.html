@@ -74,8 +74,25 @@ body.dark .clock-card{box-shadow:0 18px 38px #0005}
 @media(max-width:390px){.app{padding-left:12px;padding-right:12px}.card{padding:15px}.hero{padding:20px}.stat{padding:11px 9px}.number{font-size:22px}.welcome h1{font-size:30px}.columns{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.welcome,main,main>*:nth-child(n),.clock-live i{animation:none!important}.card,.stat,.focus-card,.hero,.primary,.secondary,.danger,.hero-btn,.iconbtn,.habit-toggle,.check,.chip,.nav button{transition:none!important}html{scroll-behavior:auto!important}}
 
+
+/* LifeHub Family + secure inbox */
+.family-hero{padding:20px;border-radius:26px;color:#fff;background:linear-gradient(135deg,#22346d,#496ce0);box-shadow:0 12px 28px #4163eb25}
+.family-hero h2{font-size:25px;letter-spacing:-.05em;margin:8px 0}.family-hero p{font-size:12px;line-height:1.55;color:#e3eaff;margin:0}
+.family-form{display:grid;gap:10px}.family-form textarea{min-height:100px;resize:vertical;padding:13px;line-height:1.5}
+.family-form select{appearance:auto}
+.family-member{display:flex;align-items:center;gap:11px;padding:11px 0;border-top:1px solid var(--line)}
+.family-member:first-child{border-top:0}.family-avatar{width:37px;height:37px;display:grid;place-items:center;border-radius:13px;background:var(--blueSoft);color:var(--blue);font-weight:900}
+.family-member-info{flex:1;min-width:0}.family-member-info b{display:block;font-size:12px}.family-member-info small{color:var(--muted);font-size:10px}
+.family-message{padding:14px 0;border-top:1px solid var(--line)}.family-message:first-child{border-top:0}
+.family-message-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}.family-message-top b{font-size:13px}
+.family-message p{margin:8px 0;color:var(--ink);font-size:12px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+.family-message small{color:var(--muted);font-size:10px}
+.family-status{display:inline-flex;align-items:center;border-radius:20px;padding:5px 8px;background:var(--blueSoft);color:var(--blue);font-size:9px;font-weight:900;white-space:nowrap}
+.family-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}.family-actions button{padding:8px 11px;font-size:10px}
+.family-note{font-size:11px;color:var(--muted);line-height:1.6}
+body.dark .family-hero{background:linear-gradient(135deg,#26396f,#3855ac)}
 /* LifeHub Explore */
-.nav{grid-template-columns:repeat(6,1fr)}
+.nav{grid-template-columns:repeat(7,minmax(0,1fr))}
 .explore-hero{padding:19px;border-radius:25px;background:linear-gradient(135deg,#14294c,#315a91);color:#fff}
 .explore-hero h2{font-size:24px;letter-spacing:-.05em;margin:8px 0}.explore-hero p{font-size:12px;color:#d4e4ff;line-height:1.55;margin:0}
 .explore-actions,.map-tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
@@ -96,9 +113,10 @@ body.dark .weather-now{background:linear-gradient(135deg,#263858,#1d2b45);color:
 <section class="welcome"><small id="dateLine"></small><h1 id="pageTitle">Good morning.</h1><p id="pageSubtitle">A little progress adds up. Start anywhere.</p></section>
 <main id="screen"></main>
 </div>
-<nav class="nav" aria-label="Main navigation"><button data-view="home"></button><button data-view="tasks"></button><button data-view="habits"></button><button data-view="focus"></button><button data-view="notes"></button><button data-view="discover"></button></nav>
+<nav class="nav" aria-label="Main navigation"><button data-view="home"></button><button data-view="tasks"></button><button data-view="habits"></button><button data-view="focus"></button><button data-view="notes"></button><button data-view="discover"></button><button data-view="family"></button></nav>
 <div class="sheet-bg" id="sheetBg" hidden><section class="sheet" role="dialog" aria-modal="true"><div class="grab"></div><div class="sheet-head"><h2 id="sheetTitle">Settings</h2><button class="iconbtn" id="sheetClose" aria-label="Close"></button></div><div class="sheet-content" id="sheetContent"></div></section></div>
 <div class="toast" id="toast" role="status"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0"></script>
 <script>
 (function(){
 "use strict";
@@ -111,6 +129,7 @@ habits:'<path d="M12 21c-4.5-2.7-7-6.1-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 3.
 focus:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2M17 3l2 2"/>',
 notes:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8M8 17h8"/>',
 explore:'<circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5M10.5 7v7m-3.5-3.5h7"/>',
+family:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
 moon:'<path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5 8.5 8.5 0 1 0 20.5 14.2Z"/>',
 sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/>',
 settings:'<circle cx="12" cy="12" r="3"/><path d="m19 13 2 1-2 4-2-1-2 1v2h-5v-2l-2-1-2 1-2-4 2-1v-2l-2-1 2-4 2 1 2-1V4h5v2l2 1 2-1 2 4-2 1v2Z"/>',
@@ -172,11 +191,176 @@ async function loadNearbyPlaces(){let box=document.getElementById("nearbyPlaces"
 function renderNearbyPlaces(){let box=document.getElementById("nearbyPlaces");if(!box)return;let a=nearbyCache.filter(p=>nearbyFilter==="all"||p.cat===nearbyFilter).map(p=>({...p,dist:Math.hypot((p.lat-exploreCoords.lat)*111,(p.lon-exploreCoords.lon)*70)})).sort((a,b)=>a.dist-b.dist).slice(0,35);document.querySelectorAll("[data-action=place-filter]").forEach(b=>b.classList.toggle("active",b.dataset.filter===nearbyFilter));if(!a.length){box.innerHTML='<div class="empty"><strong>No places in this category</strong><p>Try another category or refresh.</p></div>';return}box.innerHTML=a.map(p=>'<div class="place"><div class="place-icon">'+(p.cat==="restaurant"?"🍽":p.cat==="cafe"?"☕":p.cat==="supermarket"?"🛒":"🏬")+'</div><div class="place-info"><b>'+safeText(p.name)+'</b><span>'+p.cat+' · '+(p.dist<1?(p.dist*1000).toFixed(0)+" m":p.dist.toFixed(1)+" km")+'</span></div><a target="_blank" rel="noopener" href="https://www.openstreetmap.org/directions?engine=fossgis_osrm_car&route='+exploreCoords.lat+'%2C'+exploreCoords.lon+'%3B'+p.lat+'%2C'+p.lon+'">Directions</a></div>').join("")}
 function safeText(v){return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 
-function welcome(){let map={home:[greet(),"A little progress adds up. Start anywhere."],tasks:["Your tasks.","Turn the busy stuff into clear next steps."],habits:["Build your rhythm.","Small routines can make a big difference."],focus:["Find your focus.","Give one thing your full attention."],notes:["Clear your mind.","Keep ideas and reminders in one place."],discover:["Explore nearby.","Food, places, maps and weather in one place."]}[view];document.getElementById("dateLine").textContent=new Date().toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"}).toUpperCase();document.getElementById("pageTitle").textContent=map[0];document.getElementById("pageSubtitle").textContent=map[1]}
+
+const LIFEHUB_SUPABASE_URL = "https://xzbzyfszernxiziddvjd.supabase.co";
+const LIFEHUB_SUPABASE_KEY = "sb_publishable_phznBCFrdI9Yg8UcwauRLA_yEvMpGSu";
+const familyClient = window.supabase && window.supabase.createClient
+  ? window.supabase.createClient(LIFEHUB_SUPABASE_URL, LIFEHUB_SUPABASE_KEY, {auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}})
+  : null;
+let familyUser=null,familyProfile=null,familyAdmin=false,familyProfiles=[],familyMessages=[],familyUnreadCount=0;
+let familyChannel=null,familyChannelUser=null,familyAuthBound=false,familyRefreshing=false;
+
+function family(){
+  const hero='<section class="family-hero"><div style="font-size:10px;font-weight:900;letter-spacing:.14em;color:#dce5ff">LIFEHUB FAMILY</div><h2>One place to reach each other.</h2><p>Send a request or an announcement. Members who join LifeHub can receive it in their inbox.</p></section>';
+  if(!familyClient)return hero+'<section class="card"><div class="empty"><strong>Secure connection unavailable</strong><p>Check your internet connection and reopen this screen.</p></div></section>';
+  if(!familyUser)return hero
+    +'<section class="card"><div class="head"><div><h2>'+ic("book")+' Sign in</h2><div class="sub">Use your LifeHub account.</div></div></div><form id="familyLoginForm" class="family-form"><input class="input" type="email" id="familyLoginEmail" placeholder="Email address" autocomplete="email" required><input class="input" type="password" id="familyLoginPassword" placeholder="Password" autocomplete="current-password" minlength="6" required><button class="primary full" type="submit">'+ic("arrow")+' Sign in</button></form></section>'
+    +'<section class="card"><div class="head"><div><h2>'+ic("plus")+' Create an account</h2><div class="sub">Mom can create her account on her phone.</div></div></div><form id="familySignupForm" class="family-form"><input class="input" id="familySignupName" maxlength="40" placeholder="Display name" autocomplete="name" required><input class="input" type="email" id="familySignupEmail" placeholder="Email address" autocomplete="email" required><input class="input" type="password" id="familySignupPassword" placeholder="Create a password (6+ characters)" minlength="6" autocomplete="new-password" required><button class="primary full" type="submit">'+ic("plus")+' Create account</button></form><p class="family-note">Confirm the email if Supabase asks, then return and sign in. Only people who sign into LifeHub appear in the member list.</p></section>';
+
+  const incoming=familyMessages.filter(m=>m.recipient_id===familyUser.id);
+  const sent=familyMessages.filter(m=>m.sender_id===familyUser.id);
+  const others=familyProfiles.filter(p=>p.id!==familyUser.id);
+  const members=familyAdmin?(familyProfiles.length?familyProfiles.map(p=>'<div class="family-member"><div class="family-avatar">'+esc((p.display_name||"L").slice(0,1).toUpperCase())+'</div><div class="family-member-info"><b>'+esc(p.display_name)+'</b><small>Joined '+esc(familyDate(p.created_at))+'</small></div>'+(p.id===familyUser.id?'<span class="family-status">You</span>':'')+'</div>').join(""):'<div class="empty"><strong>No LifeHub members yet</strong><p>Ask Mom to install LifeHub and sign in once. Her account will appear here.</p></div>'):'<p class="family-note">The member directory is visible to the LifeHub admin account only.</p>';
+  const options=others.map(p=>'<option value="'+esc(p.id)+'">'+esc(p.display_name)+'</option>').join("");
+  const adminPanel=familyAdmin
+    ?'<section class="card"><div class="head"><div><h2>'+ic("family")+' Admin panel</h2><div class="sub">'+familyProfiles.length+' LifeHub member'+(familyProfiles.length===1?'':'s')+'</div></div><span class="family-status">Admin</span></div>'+members+'</section>'
+     +'<section class="card"><div class="head"><div><h2>'+ic("book")+' Send a message</h2><div class="sub">Choose a member and send a request or announcement.</div></div></div>'
+     +(others.length?'<form id="familyMessageForm" class="family-form"><label class="family-note" for="familyRecipient">RECIPIENT</label><select class="input" id="familyRecipient" required>'+options+'</select><label class="family-note" for="familyKind">MESSAGE TYPE</label><select class="input" id="familyKind"><option value="request">Request — ask for something</option><option value="announcement">Announcement — share news</option></select><input class="input" id="familyTitle" maxlength="100" minlength="3" placeholder="Title (e.g. Can I have...?)" required><textarea class="input" id="familyBody" maxlength="1500" minlength="2" placeholder="Write your message..." required></textarea><button class="primary full" type="submit">'+ic("arrow")+' Send to selected member</button></form>':'<div class="empty"><strong>Waiting for another member</strong><p>Mom needs to install LifeHub, create an account and sign in before you can send her a message.</p></div>')
+     +'</section>'
+    :'';
+  return hero
+   +'<section class="card"><div class="head"><div><h2>'+ic("check")+' Account</h2><div class="sub">'+esc(familyProfile?.display_name||"LifeHub member")+' · '+(familyAdmin?'Admin access':'Member access')+'</div></div><button class="secondary" data-action="family-signout">Sign out</button></div><button class="secondary full" data-action="family-enable-alerts">'+ic("spark")+' Enable phone alerts</button><p class="family-note">Live alerts work while LifeHub is open and connected. Alerts when the app is fully closed need a separate push-notification service.</p></section>'
+   +adminPanel
+   +'<section class="card"><div class="head"><div><h2>'+ic("book")+' Inbox</h2><div class="sub">'+incoming.length+' received message'+(incoming.length===1?'':'s')+'</div></div></div>'+familyMessageList(incoming,true)+'</section>'
+   +(familyAdmin?'<section class="card"><div class="head"><div><h2>'+ic("arrow")+' Sent messages</h2><div class="sub">'+sent.length+' sent</div></div></div>'+familyMessageList(sent,false)+'</section>':'');
+}
+
+function familyDate(value){const d=new Date(value);return Number.isNaN(d.getTime())?"recently":d.toLocaleString();}
+function familyMessageList(items,incoming){
+  if(!items.length)return '<div class="empty"><strong>Nothing here yet</strong><p>New family messages will appear in this list.</p></div>';
+  return items.map(m=>{
+    const status=m.status==="unread"?"New":m.status==="approved"?"Approved":m.status==="declined"?"Declined":"Seen";
+    const target=incoming?("From "+(m.sender_name||"LifeHub")):("To "+(familyProfiles.find(p=>p.id===m.recipient_id)?.display_name||"member"));
+    let actions="";
+    if(incoming&&m.kind==="request"&&!["approved","declined"].includes(m.status))actions='<div class="family-actions"><button class="primary" data-action="family-message-approve" data-id="'+esc(m.id)+'">Approve</button><button class="secondary" data-action="family-message-decline" data-id="'+esc(m.id)+'">Decline</button></div>';
+    else if(incoming&&m.status==="unread")actions='<div class="family-actions"><button class="secondary" data-action="family-message-read" data-id="'+esc(m.id)+'">Mark as read</button></div>';
+    return '<article class="family-message"><div class="family-message-top"><div><b>'+esc(m.title)+'</b><br><small>'+esc(target)+' · '+esc(familyDate(m.created_at))+'</small></div><span class="family-status">'+status+'</span></div><p>'+esc(m.body)+'</p><small>'+(m.kind==="request"?"Request":"Announcement")+'</small>'+actions+'</article>';
+  }).join("");
+}
+
+function familyBindAuth(){
+  if(!familyClient||familyAuthBound)return;
+  familyAuthBound=true;
+  familyClient.auth.onAuthStateChange((event,session)=>{
+    if(event==="SIGNED_OUT"){
+      familyUser=null;familyProfile=null;familyAdmin=false;familyProfiles=[];familyMessages=[];familyUnreadCount=0;
+      if(familyChannel)familyClient.removeChannel(familyChannel);
+      familyChannel=null;familyChannelUser=null;
+      if(view==="family")render();else refreshFamilyNav();
+    }else if(session)setTimeout(()=>familyRefresh(true),0);
+  });
+}
+function refreshFamilyNav(){
+  const b=document.querySelector('.nav button[data-view="family"]');
+  if(b)b.innerHTML=ic("family")+'<span>Family'+(familyUnreadCount?' · '+familyUnreadCount:'')+'</span>';
+}
+async function familyInit(){
+  if(!familyClient)return;
+  familyBindAuth();
+  const {data,error}=await familyClient.auth.getSession();
+  if(error){toast("Could not check the LifeHub account");return;}
+  if(data.session)await familyRefresh(true);
+  else{familyUser=null;familyProfile=null;familyAdmin=false;familyProfiles=[];familyMessages=[];familyUnreadCount=0;render();}
+}
+async function familyRefresh(quiet){
+  if(!familyClient||familyRefreshing)return;
+  familyRefreshing=true;
+  try{
+    const {data,error}=await familyClient.auth.getUser();
+    if(error||!data.user){
+      familyUser=null;familyProfile=null;familyAdmin=false;familyProfiles=[];familyMessages=[];familyUnreadCount=0;
+      if(view==="family")render();else refreshFamilyNav();
+      return;
+    }
+    familyUser=data.user;
+    const meta=familyUser.user_metadata||{};
+    let displayName=String(meta.display_name||meta.username||(familyUser.email||"").split("@")[0]||"LifeHub member").trim().slice(0,40);
+    if(displayName.length<2)displayName="LifeHub member";
+    const {data:profile,error:profileError}=await familyClient.from("lifehub_profiles").upsert({id:familyUser.id,display_name:displayName},{onConflict:"id"}).select("id,display_name,created_at").single();
+    if(profileError)throw profileError;
+    familyProfile=profile;
+    const {data:adminRow,error:adminError}=await familyClient.from("lifehub_admins").select("user_id").eq("user_id",familyUser.id).maybeSingle();
+    if(adminError)throw adminError;
+    familyAdmin=!!adminRow;
+    if(familyAdmin){
+      const {data:profiles,error:profilesError}=await familyClient.from("lifehub_profiles").select("id,display_name,created_at").order("created_at",{ascending:true}).limit(100);
+      if(profilesError)throw profilesError;
+      familyProfiles=profiles||[];
+    }else familyProfiles=[];
+    const {data:messages,error:messagesError}=await familyClient.from("lifehub_messages").select("id,sender_id,recipient_id,sender_name,title,body,kind,status,created_at,read_at,responded_at").or("sender_id.eq."+familyUser.id+",recipient_id.eq."+familyUser.id).order("created_at",{ascending:false}).limit(100);
+    if(messagesError)throw messagesError;
+    familyMessages=messages||[];
+    familyUnreadCount=familyMessages.filter(m=>m.recipient_id===familyUser.id&&m.status==="unread").length;
+    familySubscribe(familyUser.id);refreshFamilyNav();
+    if(view==="family")render();
+  }catch(error){console.error("LifeHub family error",error);if(!quiet)toast(error.message||"Could not load family data");}
+  finally{familyRefreshing=false;}
+}
+function familySubscribe(userId){
+  if(!familyClient||familyChannelUser===userId)return;
+  if(familyChannel)familyClient.removeChannel(familyChannel);
+  familyChannelUser=userId;
+  familyChannel=familyClient.channel("lifehub-notifications-"+userId)
+    .on("postgres_changes",{event:"INSERT",schema:"public",table:"lifehub_messages",filter:"recipient_id=eq."+userId},payload=>{
+      const m=payload.new||{};
+      toast("New message from "+(m.sender_name||"LifeHub"));
+      try{if(window.LifeHubNative?.showNotification)window.LifeHubNative.showNotification(m.title||"LifeHub message",m.body||"You have a new message");}catch(e){}
+      familyRefresh(true);
+    })
+    .on("postgres_changes",{event:"UPDATE",schema:"public",table:"lifehub_messages",filter:"sender_id=eq."+userId},()=>familyRefresh(true))
+    .subscribe();
+}
+async function familySignIn(){
+  const email=document.getElementById("familyLoginEmail").value.trim();
+  const password=document.getElementById("familyLoginPassword").value;
+  const {error}=await familyClient.auth.signInWithPassword({email,password});
+  if(error){toast(error.message||"Sign in failed");return;}
+  await familyRefresh(false);toast("Signed in to LifeHub");
+}
+async function familySignUp(){
+  const name=document.getElementById("familySignupName").value.trim();
+  const email=document.getElementById("familySignupEmail").value.trim();
+  const password=document.getElementById("familySignupPassword").value;
+  const {data,error}=await familyClient.auth.signUp({email,password,options:{data:{display_name:name}}});
+  if(error){toast(error.message||"Could not create account");return;}
+  if(data.session){await familyRefresh(false);toast("LifeHub account created");}
+  else toast("Check the email to confirm the account, then return and sign in.");
+}
+async function familySignOut(){
+  if(!familyClient)return;
+  const {error}=await familyClient.auth.signOut();
+  if(error)toast(error.message||"Could not sign out");else toast("Signed out");
+}
+async function familySendMessage(form){
+  form.preventDefault();
+  if(!familyAdmin||!familyUser||!familyClient)return;
+  const recipient=document.getElementById("familyRecipient")?.value;
+  const title=document.getElementById("familyTitle")?.value.trim();
+  const body=document.getElementById("familyBody")?.value.trim();
+  const kind=document.getElementById("familyKind")?.value||"request";
+  if(!recipient||!title||!body){toast("Fill in the message first");return;}
+  const {error}=await familyClient.from("lifehub_messages").insert({sender_id:familyUser.id,recipient_id:recipient,sender_name:familyProfile?.display_name||"LifeHub admin",title,body,kind});
+  if(error){toast(error.message||"Message could not be sent");return;}
+  document.getElementById("familyBody").value="";
+  toast("Message sent");await familyRefresh(true);
+}
+async function familyUpdateMessage(idValue,status){
+  if(!familyUser||!familyClient)return;
+  const {error}=await familyClient.from("lifehub_messages").update({status,read_at:new Date().toISOString()}).eq("id",idValue).eq("recipient_id",familyUser.id);
+  if(error){toast(error.message||"Could not update message");return;}
+  await familyRefresh(true);toast(status==="approved"?"Request approved":status==="declined"?"Request declined":"Marked as read");
+}
+function familyEnableAlerts(){
+  if(window.LifeHubNative?.requestNotifications){window.LifeHubNative.requestNotifications();toast("Phone notification permission requested");return;}
+  if("Notification"in window)Notification.requestPermission().then(p=>toast(p==="granted"?"Phone alerts enabled":"Phone alerts not enabled"));
+  else toast("Use the LifeHub inbox for new messages");
+}
+
+function welcome(){let map={home:[greet(),"A little progress adds up. Start anywhere."],tasks:["Your tasks.","Turn the busy stuff into clear next steps."],habits:["Build your rhythm.","Small routines can make a big difference."],focus:["Find your focus.","Give one thing your full attention."],notes:["Clear your mind.","Keep ideas and reminders in one place."],discover:["Explore nearby.","Food, places, maps and weather in one place."],family:["Family messages.","Send a request or announcement to a LifeHub member."]}[view];document.getElementById("dateLine").textContent=new Date().toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"}).toUpperCase();document.getElementById("pageTitle").textContent=map[0];document.getElementById("pageSubtitle").textContent=map[1]}
 function greet(){let h=new Date().getHours();return h<12?"Good morning.":h<18?"Good afternoon.":"Good evening."}
 function setTheme(){document.body.classList.toggle("dark",data.theme==="dark");document.getElementById("themeBtn").innerHTML=ic(data.theme==="dark"?"sun":"moon");if(window.LifeHubNative?.setDarkMode)LifeHubNative.setDarkMode(data.theme==="dark")}
-function render(){welcome();let nav={home:"home",tasks:"tasks",habits:"habits",focus:"focus",notes:"notes",discover:"explore"};document.querySelectorAll(".nav button").forEach(b=>{let v=b.dataset.view;b.classList.toggle("active",v===view);b.innerHTML=ic(nav[v])+"<span>"+v[0].toUpperCase()+v.slice(1)+"</span>"});document.getElementById("logo").innerHTML=ic("logo",25);main.innerHTML=({home,tasks,habits,focus,notes,discover}[view])();setTheme();if(view==="home")updateLiveClock();if(view==="focus")updateTimer();if(view==="discover")setTimeout(initExploreMap,100)}
-function go(v){if(!["home","tasks","habits","focus","notes","discover"].includes(v))return;view=v;render();scrollTo({top:0,behavior:"smooth"})}
+function render(){welcome();let nav={home:"home",tasks:"tasks",habits:"habits",focus:"focus",notes:"notes",discover:"explore",family:"family"};document.querySelectorAll(".nav button").forEach(b=>{let v=b.dataset.view;b.classList.toggle("active",v===view);let label=v==="discover"?"Explore":v[0].toUpperCase()+v.slice(1);if(v==="family"&&familyUnreadCount)label+=" · "+familyUnreadCount;b.innerHTML=ic(nav[v])+"<span>"+label+"</span>"});document.getElementById("logo").innerHTML=ic("logo",25);main.innerHTML=({home,tasks,habits,focus,notes,discover,family}[view])();setTheme();if(view==="home")updateLiveClock();if(view==="focus")updateTimer();if(view==="discover")setTimeout(initExploreMap,100)}
+function go(v){if(!["home","tasks","habits","focus","notes","discover","family"].includes(v))return;view=v;render();if(view==="family")setTimeout(familyInit,0);scrollTo({top:0,behavior:"smooth"})}
 function taskToggle(idv){let t=data.tasks.find(x=>x.id===idv);if(!t)return;t.done=!t.done;t.doneAt=t.done?day():"";save();haptic();render();if(t.done)toast("Task completed — nice work")}
 function habitToggle(idv){let h=data.habits.find(x=>x.id===idv);if(!h)return;h.dates=h.dates||[];let i=h.dates.indexOf(day());if(i<0)h.dates.push(day());else h.dates.splice(i,1);save();haptic();render();toast(i<0?"Habit checked off":"Habit unchecked")}
 function addTask(t){t=String(t||"").trim();if(!t)return;data.tasks.unshift({id:id(),text:t,done:false,created:day(),doneAt:""});save();render();toast("Task added")}
@@ -190,8 +374,8 @@ function timerTick(){if(!data.focus.end)return;let n=left();if(n<=0){clearInterv
 function setMode(m){clearInterval(timer);timer=null;if(!DUR[m])return;data.focus.mode=m;data.focus.left=DUR[m];data.focus.end=0;save();render()}
 function timerToggle(){if(data.focus.end>Date.now()){data.focus.left=left();data.focus.end=0;clearInterval(timer);timer=null}else{let n=left()||DUR[data.focus.mode];data.focus.left=n;data.focus.end=Date.now()+n*1000;timer=setInterval(timerTick,300)}save();updateTimer()}
 function timerReset(){clearInterval(timer);timer=null;data.focus.end=0;data.focus.left=DUR[data.focus.mode]||1500;save();updateTimer()}
-main.addEventListener("click",e=>{let v=e.target.closest("[data-view]");if(v){go(v.dataset.view);return}let b=e.target.closest("[data-action]");if(!b)return;let a=b.dataset.action,di=b.dataset.id;if(a==="task-toggle")taskToggle(di);else if(a==="task-delete"){data.tasks=data.tasks.filter(t=>t.id!==di);save();render();toast("Task removed")}else if(a==="filter"){filter=b.dataset.filter;render()}else if(a==="habit-toggle")habitToggle(di);else if(a==="habit-add")addHabitSheet();else if(a==="note-new"){let n={id:id(),title:"Untitled note",text:""};data.notes.unshift(n);data.activeNote=n.id;save();render();setTimeout(()=>document.getElementById("noteTitle")?.focus(),50)}else if(a==="note-select"){data.activeNote=di;save();render()}else if(a==="note-delete"){if(confirm("Delete this note?")){data.notes=data.notes.filter(x=>x.id!==di);data.activeNote=data.notes[0]?.id||null;save();render();toast("Note deleted")}}else if(a==="mode")setMode(b.dataset.mode);else if(a==="timer-toggle")timerToggle();else if(a==="timer-reset")timerReset();else if(a==="explore-locate")requestExploreLocation();else if(a==="explore-weather")loadExploreWeather();else if(a==="map-street")setExploreMapMode("street");else if(a==="map-satellite")setExploreMapMode("satellite");else if(a==="map-radar")setExploreMapMode("radar");else if(a==="place-filter"){nearbyFilter=b.dataset.filter;renderNearbyPlaces()}});
-main.addEventListener("submit",e=>{if(e.target.id==="taskForm"){e.preventDefault();addTask(document.getElementById("taskInput").value);document.getElementById("taskInput")?.focus()}if(e.target.id==="habitForm"){e.preventDefault();let n=document.getElementById("habitInput").value.trim();if(n){data.habits.push({id:id(),name:n,dates:[]});save();closeSheet();render();toast("Habit added")}}});
+main.addEventListener("click",e=>{let v=e.target.closest("[data-view]");if(v){go(v.dataset.view);return}let b=e.target.closest("[data-action]");if(!b)return;let a=b.dataset.action,di=b.dataset.id;if(a==="task-toggle")taskToggle(di);else if(a==="task-delete"){data.tasks=data.tasks.filter(t=>t.id!==di);save();render();toast("Task removed")}else if(a==="filter"){filter=b.dataset.filter;render()}else if(a==="habit-toggle")habitToggle(di);else if(a==="habit-add")addHabitSheet();else if(a==="note-new"){let n={id:id(),title:"Untitled note",text:""};data.notes.unshift(n);data.activeNote=n.id;save();render();setTimeout(()=>document.getElementById("noteTitle")?.focus(),50)}else if(a==="note-select"){data.activeNote=di;save();render()}else if(a==="note-delete"){if(confirm("Delete this note?")){data.notes=data.notes.filter(x=>x.id!==di);data.activeNote=data.notes[0]?.id||null;save();render();toast("Note deleted")}}else if(a==="mode")setMode(b.dataset.mode);else if(a==="timer-toggle")timerToggle();else if(a==="timer-reset")timerReset();else if(a==="explore-locate")requestExploreLocation();else if(a==="explore-weather")loadExploreWeather();else if(a==="map-street")setExploreMapMode("street");else if(a==="map-satellite")setExploreMapMode("satellite");else if(a==="map-radar")setExploreMapMode("radar");else if(a==="place-filter"){nearbyFilter=b.dataset.filter;renderNearbyPlaces()}else if(a==="family-signout")familySignOut();else if(a==="family-enable-alerts")familyEnableAlerts();else if(a==="family-message-read")familyUpdateMessage(di,"read");else if(a==="family-message-approve")familyUpdateMessage(di,"approved");else if(a==="family-message-decline")familyUpdateMessage(di,"declined")});
+main.addEventListener("submit",e=>{if(e.target.id==="taskForm"){e.preventDefault();addTask(document.getElementById("taskInput").value);document.getElementById("taskInput")?.focus()}if(e.target.id==="habitForm"){e.preventDefault();let n=document.getElementById("habitInput").value.trim();if(n){data.habits.push({id:id(),name:n,dates:[]});save();closeSheet();render();toast("Habit added")}}if(e.target.id==="familyLoginForm"){e.preventDefault();familySignIn()}if(e.target.id==="familySignupForm"){e.preventDefault();familySignUp()}if(e.target.id==="familyMessageForm"){familySendMessage(e.target)}});
 main.addEventListener("input",e=>{if(e.target.id==="noteTitle"||e.target.id==="noteText"){let n=activeNote();if(!n)return;if(e.target.id==="noteTitle")n.title=e.target.value||"Untitled note";else n.text=e.target.value;let c=document.getElementById("noteCount");if(c)c.textContent=(n.text||"").length+" characters";let s=document.getElementById("noteSaved");if(s)s.textContent="Saving…";clearTimeout(noteTimer);noteTimer=setTimeout(()=>{save();let z=document.getElementById("noteSaved");if(z)z.textContent="Saved on this device";document.querySelectorAll(".note-tab").forEach((el,i)=>{if(data.notes[i]?.id===n.id)el.textContent=n.title||"Untitled"})},350)}});
 document.querySelectorAll(".nav button").forEach(b=>b.addEventListener("click",()=>go(b.dataset.view)));
 document.getElementById("themeBtn").addEventListener("click",()=>{data.theme=data.theme==="dark"?"light":"dark";save();setTheme();toast(data.theme==="dark"?"Dark theme on":"Light theme on")});
