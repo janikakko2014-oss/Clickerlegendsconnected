@@ -6,6 +6,8 @@ import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.Context
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Color
@@ -18,13 +20,19 @@ import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
 import android.view.View
+import android.view.ViewGroup
 import android.view.WindowManager
 import android.webkit.GeolocationPermissions
+import android.webkit.ConsoleMessage
+import android.webkit.RenderProcessGoneDetail
+import android.webkit.WebResourceRequest
 import android.webkit.JavascriptInterface
 import android.webkit.WebChromeClient
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import android.util.Log
+import android.widget.Toast
 import java.time.LocalDate
 
 class MainActivity : Activity(), SensorEventListener {
@@ -49,7 +57,15 @@ class MainActivity : Activity(), SensorEventListener {
         stepSensor = sensorManager.getDefaultSensor(Sensor.TYPE_STEP_COUNTER)
         createNotificationChannels()
 
-        webView = WebView(this).apply {
+        webView = createLifeHubWebView()
+        setContentView(webView)
+        loadLifeHubPage(webView)
+        updateWidget()
+    }
+
+    @Suppress("SetJavaScriptEnabled")
+    private fun createLifeHubWebView(): WebView {
+        return WebView(this).apply {
             setBackgroundColor(Color.rgb(244, 245, 250))
             isVerticalScrollBarEnabled = false
             overScrollMode = View.OVER_SCROLL_NEVER
@@ -71,8 +87,29 @@ class MainActivity : Activity(), SensorEventListener {
                 cacheMode = WebSettings.LOAD_DEFAULT
                 if (Build.VERSION.SDK_INT >= 26) safeBrowsingEnabled = true
             }
-            webViewClient = WebViewClient()
+            webViewClient = object : WebViewClient() {
+                override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
+                    val uri = request.url
+                    return when (uri.scheme?.lowercase()) {
+                        "https", "http" -> false
+                        "file" -> !uri.toString().startsWith("file:///android_asset/www/")
+                        else -> true
+                    }
+                }
+
+                override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
+                    Log.e("LifeHub", "WebView renderer exited; crashed=${detail.didCrash()}")
+                    recoverLifeHubWebView(view)
+                    return true
+                }
+            }
             webChromeClient = object : WebChromeClient() {
+                override fun onConsoleMessage(message: ConsoleMessage): Boolean {
+                    val level = message.messageLevel().name
+                    Log.e("LifeHub-JS", "$level: ${message.message()} (${message.sourceId()}:${message.lineNumber()})")
+                    return true
+                }
+
                 override fun onGeolocationPermissionsShowPrompt(origin: String, callback: GeolocationPermissions.Callback) {
                     val fine = checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
                     val coarse = checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
@@ -86,11 +123,27 @@ class MainActivity : Activity(), SensorEventListener {
             }
             addJavascriptInterface(LifeHubBridge(), "LifeHubNative")
         }
-        setContentView(webView)
-        if (savedInstanceState == null || webView.restoreState(savedInstanceState) == null) {
-            webView.loadUrl("file:///android_asset/www/index.html")
+    }
+
+    private fun loadLifeHubPage(target: WebView) {
+        target.loadUrl("file:///android_asset/www/index.html")
+    }
+
+    private fun recoverLifeHubWebView(oldView: WebView) {
+        runOnUiThread {
+            try {
+                (oldView.parent as? ViewGroup)?.removeView(oldView)
+                oldView.stopLoading()
+                oldView.removeJavascriptInterface("LifeHubNative")
+                oldView.removeAllViews()
+                oldView.destroy()
+            } catch (error: Exception) {
+                Log.w("LifeHub", "Could not fully dispose the previous WebView", error)
+            }
+            webView = createLifeHubWebView()
+            setContentView(webView)
+            loadLifeHubPage(webView)
         }
-        updateWidget()
     }
 
     override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
@@ -174,6 +227,18 @@ class MainActivity : Activity(), SensorEventListener {
 
     inner class LifeHubBridge {
         @JavascriptInterface fun setDarkMode(enabled: Boolean) { runOnUiThread { applySystemBars(enabled) } }
+        @JavascriptInterface fun copyText(text: String) {
+            runOnUiThread {
+                try {
+                    val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                    clipboard.setPrimaryClip(ClipData.newPlainText("LifeHub invite", text.take(2000)))
+                    Toast.makeText(this@MainActivity, "Copied to clipboard", Toast.LENGTH_SHORT).show()
+                } catch (error: Exception) {
+                    Log.e("LifeHub", "Clipboard copy failed", error)
+                    Toast.makeText(this@MainActivity, "Could not copy text", Toast.LENGTH_SHORT).show()
+                }
+            }
+        }
         @JavascriptInterface fun shareText(title: String, text: String) {
             runOnUiThread {
                 val send = Intent(Intent.ACTION_SEND).apply { type = "text/plain"; putExtra(Intent.EXTRA_SUBJECT, title.take(120)); putExtra(Intent.EXTRA_TEXT, text) }
