@@ -52,7 +52,7 @@ jobs:
               required = {"classes.dex", "AndroidManifest.xml", "assets/www/index.html"}
               assert not (required - names), f"Missing APK files: {required - names}"
               dex = z.read("classes.dex")
-              assert b"app/lifehub/mobile/MainActivity" in dex, "Kotlin MainActivity is missing from classes.dex"
+              assert b"Lapp/lifehub/mobile/MainActivity;" in dex, "Kotlin MainActivity is missing from classes.dex"
               assert b"lifehub-data-v2" in z.read("assets/www/index.html"), "App HTML payload was not bundled"
           print(f"Verified APK: {apk.stat().st_size:,} bytes")
           PY
