@@ -124,7 +124,8 @@ document.getElementById("themeBtn").addEventListener("click",()=>{data.theme=dat
 document.getElementById("settingsBtn").addEventListener("click",settings);
 document.getElementById("sheetClose").addEventListener("click",closeSheet);
 sheet.addEventListener("click",e=>{if(e.target===sheet)closeSheet()});
-sheetContent.addEventListener("click",e=>{let b=e.target.closest("[data-sheet]");if(!b)return;if(b.dataset.sheet==="theme"){data.theme=data.theme==="dark"?"light":"dark";save();setTheme();closeSheet();toast("Theme updated")}if(b.dataset.sheet==="export"){closeSheet();exportBackup()}});\nsheetContent.addEventListener("submit",e=>{if(e.target.id==="habitForm"){e.preventDefault();let n=document.getElementById("habitInput").value.trim();if(n){data.habits.push({id:id(),name:n,dates:[]});save();closeSheet();render();toast("Habit added")}}});
+sheetContent.addEventListener("click",e=>{let b=e.target.closest("[data-sheet]");if(!b)return;if(b.dataset.sheet==="theme"){data.theme=data.theme==="dark"?"light":"dark";save();setTheme();closeSheet();toast("Theme updated")}if(b.dataset.sheet==="export"){closeSheet();exportBackup()}});
+sheetContent.addEventListener("submit",e=>{if(e.target.id==="habitForm"){e.preventDefault();let n=document.getElementById("habitInput").value.trim();if(n){data.habits.push({id:id(),name:n,dates:[]});save();closeSheet();render();toast("Habit added")}}});
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)timerTick()});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!sheet.hidden)closeSheet()});
 if("serviceWorker"in navigator&&location.protocol!=="file:")addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
