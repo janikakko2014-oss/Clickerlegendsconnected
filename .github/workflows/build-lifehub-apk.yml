@@ -7,31 +7,56 @@ on:
       - "lifehub-android/**"
       - ".github/workflows/build-lifehub-apk.yml"
   workflow_dispatch:
+
 permissions:
   contents: read
+
+concurrency:
+  group: lifehub-android-apk
+  cancel-in-progress: true
+
 jobs:
   build:
+    name: Build and verify Android APK
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: Set up Java
+      - name: Set up Java 17
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: "17"
-      - name: Set up Gradle
+      - name: Set up Gradle 8.9
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.9"
-      - name: Package LifeHub web app
+      - name: Package offline app assets
         run: |
           mkdir -p lifehub-android/app/src/main/assets/www
           cp -R lifehub/. lifehub-android/app/src/main/assets/www/
+          test -s lifehub-android/app/src/main/assets/www/index.html
       - name: Build debug APK
         working-directory: lifehub-android
-        run: gradle --no-daemon :app:assembleDebug
-      - name: Upload APK
+        run: gradle --no-daemon --stacktrace :app:assembleDebug
+      - name: Verify APK contains compiled Kotlin launcher and app assets
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          from zipfile import ZipFile
+          apk = Path("lifehub-android/app/build/outputs/apk/debug/app-debug.apk")
+          assert apk.is_file(), "APK was not generated"
+          assert apk.stat().st_size > 100_000, f"APK is suspiciously small: {apk.stat().st_size} bytes"
+          with ZipFile(apk) as z:
+              names = set(z.namelist())
+              required = {"classes.dex", "AndroidManifest.xml", "assets/www/index.html"}
+              assert not (required - names), f"Missing APK files: {required - names}"
+              dex = z.read("classes.dex")
+              assert b"app/lifehub/mobile/MainActivity" in dex, "Kotlin MainActivity is missing from classes.dex"
+              assert b"lifehub-data-v2" in z.read("assets/www/index.html"), "App HTML payload was not bundled"
+          print(f"Verified APK: {apk.stat().st_size:,} bytes")
+          PY
+      - name: Upload installable debug APK
         uses: actions/upload-artifact@v4
         with:
           name: LifeHub-Android-APK

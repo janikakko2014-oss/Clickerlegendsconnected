@@ -1,54 +1,122 @@
 package app.lifehub.mobile
 
 import android.app.Activity
+import android.content.Intent
+import android.graphics.Color
 import android.os.Bundle
-import android.webkit.WebChromeClient
-import android.webkit.WebView
-import android.webkit.WebViewClient
 import android.view.View
 import android.view.WindowManager
+import android.webkit.JavascriptInterface
+import android.webkit.WebChromeClient
+import android.webkit.WebSettings
+import android.webkit.WebView
+import android.webkit.WebViewClient
 
 class MainActivity : Activity() {
-    private lateinit var web: WebView
+    private lateinit var webView: WebView
 
     @Suppress("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        window.statusBarColor = android.graphics.Color.rgb(13, 16, 24)
-        window.navigationBarColor = android.graphics.Color.rgb(13, 16, 24)
-        window.decorView.systemUiVisibility = 0
+        applySystemBars(false)
         window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
 
-        web = WebView(this)
-        web.setBackgroundColor(android.graphics.Color.rgb(13, 16, 24))
-        web.settings.javaScriptEnabled = true
-        web.settings.domStorageEnabled = true
-        web.settings.loadsImagesAutomatically = true
-        web.settings.allowFileAccess = true
-        web.settings.javaScriptCanOpenWindowsAutomatically = false
-        web.webViewClient = WebViewClient()
-        web.webChromeClient = WebChromeClient()
-        setContentView(web)
+        webView = WebView(this).apply {
+            setBackgroundColor(Color.rgb(244, 245, 250))
+            isVerticalScrollBarEnabled = false
+            overScrollMode = View.OVER_SCROLL_NEVER
+            settings.apply {
+                javaScriptEnabled = true
+                domStorageEnabled = true
+                loadsImagesAutomatically = true
+                allowFileAccess = true
+                allowContentAccess = false
+                allowFileAccessFromFileURLs = false
+                allowUniversalAccessFromFileURLs = false
+                javaScriptCanOpenWindowsAutomatically = false
+                setSupportMultipleWindows(false)
+                builtInZoomControls = false
+                displayZoomControls = false
+                setSupportZoom(false)
+                mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
+                cacheMode = WebSettings.LOAD_DEFAULT
+                if (android.os.Build.VERSION.SDK_INT >= 26) safeBrowsingEnabled = true
+            }
+            webViewClient = WebViewClient()
+            webChromeClient = WebChromeClient()
+            addJavascriptInterface(LifeHubBridge(), "LifeHubNative")
+        }
+        setContentView(webView)
 
-        if (savedInstanceState == null) {
-            web.loadUrl("file:///android_asset/www/index.html")
-        } else {
-            web.restoreState(savedInstanceState)
+        if (savedInstanceState == null || webView.restoreState(savedInstanceState) == null) {
+            webView.loadUrl("file:///android_asset/www/index.html")
         }
     }
 
+    private fun applySystemBars(dark: Boolean) {
+        window.statusBarColor = if (dark) Color.rgb(16, 19, 29) else Color.rgb(244, 245, 250)
+        window.navigationBarColor = if (dark) Color.rgb(16, 19, 29) else Color.rgb(244, 245, 250)
+        var flags = 0
+        if (!dark) {
+            flags = flags or View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
+            if (android.os.Build.VERSION.SDK_INT >= 26) flags = flags or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
+        }
+        window.decorView.systemUiVisibility = flags
+    }
+
+    inner class LifeHubBridge {
+        @JavascriptInterface
+        fun setDarkMode(enabled: Boolean) {
+            runOnUiThread { applySystemBars(enabled) }
+        }
+
+        @JavascriptInterface
+        fun shareText(title: String, text: String) {
+            runOnUiThread {
+                val send = Intent(Intent.ACTION_SEND).apply {
+                    type = "text/plain"
+                    putExtra(Intent.EXTRA_SUBJECT, title.take(120))
+                    putExtra(Intent.EXTRA_TEXT, text)
+                }
+                startActivity(Intent.createChooser(send, title.take(120)))
+            }
+        }
+    }
+
+    override fun onPause() {
+        if (::webView.isInitialized) webView.onPause()
+        super.onPause()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (::webView.isInitialized) webView.onResume()
+    }
+
     override fun onSaveInstanceState(outState: Bundle) {
-        web.saveState(outState)
+        if (::webView.isInitialized) webView.saveState(outState)
         super.onSaveInstanceState(outState)
     }
 
     @Deprecated("Deprecated in Android API")
     override fun onBackPressed() {
-        if (::web.isInitialized && web.canGoBack()) web.goBack() else super.onBackPressed()
+        if (::webView.isInitialized) {
+            webView.evaluateJavascript("window.LifeHubApp && window.LifeHubApp.back()") { handled ->
+                if (handled != "true") super.onBackPressed()
+            }
+        } else {
+            super.onBackPressed()
+        }
     }
 
     override fun onDestroy() {
-        if (::web.isInitialized) web.destroy()
+        if (::webView.isInitialized) {
+            (webView.parent as? android.view.ViewGroup)?.removeView(webView)
+            webView.stopLoading()
+            webView.loadUrl("about:blank")
+            webView.removeAllViews()
+            webView.destroy()
+        }
         super.onDestroy()
     }
 }

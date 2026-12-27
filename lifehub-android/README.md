@@ -1,17 +1,20 @@
 # LifeHub for Android
 
-This is a native Android wrapper for the LifeHub web app. It loads the app from bundled assets in Android WebView, so the core app works without hosting a website.
+LifeHub is a responsive daily dashboard packaged as an Android app with a local WebView shell.
 
-## Build
-The GitHub Actions workflow **Build LifeHub Android APK** builds a debug APK whenever the LifeHub source or Android project changes, and also supports manual runs.
+## Features
+- Tasks with completion filters
+- Daily habits and consecutive-day streaks
+- Focus timer with focus, short-break and long-break modes
+- Multiple notes with automatic local saving
+- Daily progress and a seven-day task activity chart
+- One UI-inspired mobile layout, animated controls and light/dark themes
+- Android system-bar synchronization and backup export through the share sheet
+- Fully bundled offline UI: no external fonts, icon library, JavaScript or CSS downloads
 
-1. Open the repository's Actions tab.
-2. Select **Build LifeHub Android APK**.
-3. Select **Run workflow** if it has not started automatically.
-4. Open the completed run and download the **LifeHub-Android-APK** artifact.
-5. Extract the ZIP and install `app-debug.apk` on your Android device.
+## Build and install
+The workflow `.github/workflows/build-lifehub-apk.yml` builds the debug APK and verifies that the Kotlin launcher activity and local app assets are included.
 
-The debug APK is suitable for personal testing. A release APK for public distribution should be signed with a private signing key.
+Download the `LifeHub-Android-APK` artifact from the successful workflow run, extract the ZIP, then install `app-debug.apk` on Android.
 
-## App data
-Tasks, habits, notes, theme and focus-session count are stored locally in the WebView's browser storage on the device.
+This debug APK is intended for personal testing, not Play Store distribution.
