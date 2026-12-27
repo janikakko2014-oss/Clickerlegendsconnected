@@ -141,6 +141,15 @@ body.dark .iconbtn,body.dark .chip,body.dark .secondary,body.dark .sheet-action{
 @supports not ((backdrop-filter:blur(1px))){.card,.stat,.task,.habit-card,.nav,.sheet,.settings-section{background:rgba(255,255,255,.88)!important}}
 @media(prefers-reduced-motion:reduce){.card,.stat,.task,.habit-card,.nav,.sheet,.settings-section,.hero{transition:none!important}}
 
+
+/* Android WebView stability: keep glass on the shell, not every repeated card. */
+@media (max-width: 700px) {
+  .nav,.sheet { -webkit-backdrop-filter: blur(8px) saturate(1.1); backdrop-filter: blur(8px) saturate(1.1); }
+  .card,.stat,.settings-section,.input,.textarea,.chip,.secondary,.habit-toggle {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+}
 </style>
 </head>
 <body>
@@ -235,14 +244,14 @@ const familyClient = window.supabase && window.supabase.createClient
   ? window.supabase.createClient(LIFEHUB_SUPABASE_URL, LIFEHUB_SUPABASE_KEY, {auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}})
   : null;
 let familyUser=null,familyProfile=null,familyAdmin=false,familyProfiles=[],familyMessages=[],familyUnreadCount=0;
-let familyMembership=null,familyInvites=[],familyLastInviteCode="";
+let familyMembership=null,familyInvites=[],familyLastInviteCode="",familyName="My Family";
 let familyChannel=null,familyChannelUser=null,familyAuthBound=false,familyRefreshing=false;
 let familyPendingEmail="",familyPendingName="";
 let familyCommandHistory=[];
 
 function family(){
   const hero='<section class="family-hero"><div style="font-size:10px;font-weight:900;letter-spacing:.14em;color:#dce5ff">LIFEHUB FAMILY</div><h2>One place to reach each other.</h2><p>Keep your family connected with requests, announcements and shared updates.</p></section>';
-  if(!familyClient)return hero+'<section class="card"><div class="empty"><strong>Secure connection unavailable</strong><p>Check your internet connection and reopen this screen.</p></section>';
+  if(!familyClient)return hero+'<section class="card"><div class="empty"><strong>Secure connection unavailable</strong><p>Check your internet connection and reopen this screen.</p></div></section>';
   if(!familyUser)return hero
     +'<section class="card"><div class="head"><div><h2>'+ic("book")+' Sign in</h2><div class="sub">Use your LifeHub account.</div></div></div><form id="familyLoginForm" class="family-form"><input class="input" type="email" id="familyLoginEmail" placeholder="Email address" autocomplete="email" required><input class="input" type="password" id="familyLoginPassword" placeholder="Password" autocomplete="current-password" minlength="8" required><button class="primary full" type="submit">'+ic("arrow")+' Sign in</button></form></section>'
     +'<section class="card"><div class="head"><div><h2>'+ic("plus")+' Create an account</h2><div class="sub">Each family member uses their own account.</div></div></div><form id="familySignupForm" class="family-form"><input class="input" id="familySignupName" maxlength="40" placeholder="Display name" autocomplete="name" required><input class="input" type="email" id="familySignupEmail" placeholder="Email address" autocomplete="email" required><input class="input" type="password" id="familySignupPassword" placeholder="Create a password (8+ characters)" minlength="8" autocomplete="new-password" required><button class="primary full" type="submit">'+ic("plus")+' Create account</button></form><p class="family-note">Verify the email with the one-time code to finish creating the account.</p></section>'
@@ -277,7 +286,7 @@ function family(){
     :'';
 
   return hero
-    +'<section class="card"><div class="head"><div><h2>'+ic("family")+' '+esc("My Family")+'</h2><div class="sub">'+esc(familyProfile?.display_name||"LifeHub member")+' · '+roleLabel(familyMembership.role)+'</div></div><span class="family-status">'+(familyAdmin?'Parent access':'Member access')+'</span></div><div class="family-note">'+familyProfiles.length+' family member'+(familyProfiles.length===1?'':'s')+'</div>'+members+'<form id="familyProfileForm" class="family-form" style="margin-top:14px"><label class="family-note" for="familyDisplayName">YOUR DISPLAY NAME</label><input class="input" id="familyDisplayName" maxlength="40" minlength="2" value="'+esc(familyProfile?.display_name||"")+'" required><button class="secondary full" type="submit">Save profile</button></form><button class="secondary full" data-action="family-refresh">'+ic("refresh")+' Refresh family</button><button class="secondary full" data-action="family-enable-alerts">'+ic("spark")+' Enable phone alerts</button><p class="family-note">Live alerts work while LifeHub is open and connected. Alerts when the app is fully closed need a separate push-notification service.</p><button class="secondary full" data-action="family-signout">Sign out</button></section>'
+    +'<section class="card"><div class="head"><div><h2>'+ic("family")+' '+esc(familyName)+'</h2><div class="sub">'+esc(familyProfile?.display_name||"LifeHub member")+' · '+roleLabel(familyMembership.role)+'</div></div><span class="family-status">'+(familyAdmin?'Parent access':'Member access')+'</span></div><div class="family-note">'+familyProfiles.length+' family member'+(familyProfiles.length===1?'':'s')+'</div>'+members+'<form id="familyProfileForm" class="family-form" style="margin-top:14px"><label class="family-note" for="familyDisplayName">YOUR DISPLAY NAME</label><input class="input" id="familyDisplayName" maxlength="40" minlength="2" value="'+esc(familyProfile?.display_name||"")+'" required><button class="secondary full" type="submit">Save profile</button></form><button class="secondary full" data-action="family-refresh">'+ic("refresh")+' Refresh family</button><button class="secondary full" data-action="family-enable-alerts">'+ic("spark")+' Enable phone alerts</button><p class="family-note">Live alerts work while LifeHub is open and connected. Alerts when the app is fully closed need a separate push-notification service.</p><button class="secondary full" data-action="family-signout">Sign out</button></section>'
     +invitePanel
     +adminMessagePanel
     +memberRequestPanel
@@ -329,7 +338,7 @@ async function familyRefresh(quiet){
   try{
     const {data,error}=await familyClient.auth.getUser();
     if(error||!data.user){
-      familyUser=null;familyProfile=null;familyAdmin=false;familyMembership=null;familyProfiles=[];familyInvites=[];familyMessages=[];familyUnreadCount=0;
+      familyUser=null;familyProfile=null;familyAdmin=false;familyMembership=null;familyProfiles=[];familyInvites=[];familyLastInviteCode="";familyName="My Family";familyMessages=[];familyUnreadCount=0;
       if(view==="family")render();else refreshFamilyNav();
       return;
     }
@@ -345,6 +354,12 @@ async function familyRefresh(quiet){
     const {data:membership,error:membershipError}=await familyClient.from("lifehub_family_members").select("family_id,user_id,role,joined_at").eq("user_id",familyUser.id).maybeSingle();
     if(membershipError)throw membershipError;
     familyMembership=membership||null;
+    familyName="My Family";
+    if(familyMembership){
+      const {data:familyRow,error:familyError}=await familyClient.from("lifehub_families").select("name").eq("id",familyMembership.family_id).maybeSingle();
+      if(familyError)throw familyError;
+      familyName=familyRow?.name||familyName;
+    }
     familyAdmin=!!adminRow||["owner","parent"].includes(familyMembership?.role||"");
     familyProfiles=[];
     familyInvites=[];
@@ -702,7 +717,8 @@ window.LifeHubApp={back:()=>{if(!sheet.hidden){closeSheet();return true}if(view!
 /* LifeHub Liquid Glass */
 :root{--lh-glass-alpha:.72;--lh-glass-blur:18px;--lh-motion:260ms}
 .card,.stat,.nav,.sheet,.sheet-action,.iconbtn,.chip,.input,.textarea,.primary,.secondary,.danger,.habit-toggle,.task,.line,.habit-card,.settings-section,.hero-btn,.toast{transition-duration:var(--lh-motion)!important}
-.card,.stat,.nav,.sheet,.sheet-action,.iconbtn,.chip,.input,.textarea,.secondary,.habit-toggle,.settings-section{-webkit-backdrop-filter:blur(var(--lh-glass-blur)) saturate(1.35);backdrop-filter:blur(var(--lh-glass-blur)) saturate(1.35);border-color:color-mix(in srgb,var(--line) 72%,transparent)}
+.nav,.sheet{-webkit-backdrop-filter:blur(10px) saturate(1.15);backdrop-filter:blur(10px) saturate(1.15);border-color:color-mix(in srgb,var(--line) 72%,transparent)}
+.card,.stat,.sheet-action,.iconbtn,.chip,.input,.textarea,.secondary,.habit-toggle,.settings-section{-webkit-backdrop-filter:none;backdrop-filter:none;border-color:color-mix(in srgb,var(--line) 72%,transparent)}
 .card,.stat,.settings-section{box-shadow:0 12px 32px #1c2d5010,inset 0 1px 0 #ffffff65}
 .nav{background:color-mix(in srgb,var(--surface) 74%,transparent)!important;border:1px solid #ffffff65;box-shadow:0 12px 38px #1c2d5020,inset 0 1px 0 #ffffff90}
 .sheet{background:color-mix(in srgb,var(--surface) 86%,transparent)!important;border:1px solid #ffffff80;box-shadow:0 24px 70px #11182730,inset 0 1px 0 #ffffffa0}
