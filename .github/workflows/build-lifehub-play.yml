@@ -6,6 +6,11 @@ on:
       - "lifehub/**"
       - "lifehub-android/**"
       - ".github/workflows/build-lifehub-play.yml"
+  pull_request:
+    paths:
+      - "lifehub/**"
+      - "lifehub-android/**"
+      - ".github/workflows/build-lifehub-play.yml"
   workflow_dispatch:
 
 permissions:
