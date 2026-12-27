@@ -313,7 +313,7 @@ function familyBindAuth(){
   familyAuthBound=true;
   familyClient.auth.onAuthStateChange((event,session)=>{
     if(event==="SIGNED_OUT"){
-      familyUser=null;familyProfile=null;familyAdmin=false;familyProfiles=[];familyMessages=[];familyUnreadCount=0;
+      familyUser=null;familyProfile=null;familyAdmin=false;familyMembership=null;familyProfiles=[];familyInvites=[];familyLastInviteCode="";familyName="My Family";familyMessages=[];familyUnreadCount=0;
       if(familyChannel)familyClient.removeChannel(familyChannel);
       familyChannel=null;familyChannelUser=null;
       if(view==="family")render();else refreshFamilyNav();
@@ -330,7 +330,7 @@ async function familyInit(){
   const {data,error}=await familyClient.auth.getSession();
   if(error){toast("Could not check the LifeHub account");return;}
   if(data.session)await familyRefresh(true);
-  else{familyUser=null;familyProfile=null;familyAdmin=false;familyProfiles=[];familyMessages=[];familyUnreadCount=0;render();}
+  else{familyUser=null;familyProfile=null;familyAdmin=false;familyMembership=null;familyProfiles=[];familyInvites=[];familyLastInviteCode="";familyName="My Family";familyMessages=[];familyUnreadCount=0;render();}
 }
 async function familyRefresh(quiet){
   if(!familyClient||familyRefreshing)return;
