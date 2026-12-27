@@ -220,7 +220,10 @@ class MainActivity : Activity(), SensorEventListener {
     override fun onResume() {
         super.onResume()
         if (::webView.isInitialized) webView.onResume()
-        if (::sensorManager.isInitialized) startStepSensor()
+        if (::sensorManager.isInitialized) {
+            val allowed = Build.VERSION.SDK_INT < 29 || checkSelfPermission(Manifest.permission.ACTIVITY_RECOGNITION) == PackageManager.PERMISSION_GRANTED
+            if (allowed) stepSensor?.let { sensorManager.registerListener(this, it, SensorManager.SENSOR_DELAY_NORMAL) }
+        }
         updateWidget()
     }
 
