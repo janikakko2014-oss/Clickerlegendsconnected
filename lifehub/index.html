@@ -153,9 +153,10 @@ function ic(n,s=20){return '<svg width="'+s+'" height="'+s+'" viewBox="0 0 24 24
 function id(){return crypto.randomUUID?crypto.randomUUID():"lh"+Date.now()+Math.random().toString(36).slice(2)}
 function day(){let d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
 function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-const fresh=()=>({tasks:[],habits:[{id:id(),name:"Drink some water",dates:[]},{id:id(),name:"Read or learn",dates:[]},{id:id(),name:"Get some fresh air",dates:[]}],notes:[],activeNote:null,sessions:0,focus:{mode:"focus",left:1500,end:0},theme:"light"});
+const fresh=()=>({tasks:[],habits:[{id:id(),name:"Drink some water",dates:[]},{id:id(),name:"Read or learn",dates:[]},{id:id(),name:"Get some fresh air",dates:[]}],notes:[],activeNote:null,sessions:0,focus:{mode:"focus",left:1500,end:0},theme:"light",appearance:{glass:72,blur:18,motion:100,reduceMotion:false}});
 function load(){let d=fresh();try{let raw=localStorage.getItem(KEY);if(raw){let x=JSON.parse(raw);return {...d,...x,focus:{...d.focus,...x.focus},tasks:Array.isArray(x.tasks)?x.tasks:[],habits:Array.isArray(x.habits)?x.habits:d.habits,notes:Array.isArray(x.notes)?x.notes:[]}}let old=JSON.parse(localStorage.getItem("lifehub-data")||"null");if(old){d.tasks=(old.tasks||[]).map(t=>({id:id(),text:String(t.text||""),done:!!t.done,created:day(),doneAt:t.done?day():""}));d.habits=(old.habits||d.habits).map(h=>({id:id(),name:String(h.name||"Habit"),dates:h.done&&old.habitDate===day()?[day()]:[]}));if(old.notes)d.notes=[{id:id(),title:"My notes",text:String(old.notes)}];d.activeNote=d.notes[0]?.id||null;d.sessions=Number(old.focus)||0;d.theme=old.theme==="dark"?"dark":"light"}}catch(e){}return d}
 let data=load(),view="home",filter="all",timer=null,toastTimer=null,noteTimer=null;
+data.appearance={glass:72,blur:18,motion:100,reduceMotion:false,...(data.appearance||{})};
 const main=document.getElementById("screen"),sheet=document.getElementById("sheetBg"),sheetContent=document.getElementById("sheetContent");
 function save(){try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){toast("Device storage is full")}}
 function toast(t){let x=document.getElementById("toast");x.textContent=t;x.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>x.classList.remove("show"),2100)}
@@ -490,7 +491,7 @@ function familyEnableAlerts(){
 
 function welcome(){let map={home:[greet(),"A little progress adds up. Start anywhere."],tasks:["Your tasks.","Turn the busy stuff into clear next steps."],habits:["Build your rhythm.","Small routines can make a big difference."],focus:["Find your focus.","Give one thing your full attention."],notes:["Clear your mind.","Keep ideas and reminders in one place."],discover:["Explore nearby.","Food, places, maps and weather in one place."],family:["Family messages.","Send a request or announcement to a LifeHub member."]}[view];document.getElementById("dateLine").textContent=new Date().toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"}).toUpperCase();document.getElementById("pageTitle").textContent=map[0];document.getElementById("pageSubtitle").textContent=map[1]}
 function greet(){let h=new Date().getHours();return h<12?"Good morning.":h<18?"Good afternoon.":"Good evening."}
-function setTheme(){document.body.classList.toggle("dark",data.theme==="dark");document.getElementById("themeBtn").innerHTML=ic(data.theme==="dark"?"sun":"moon");if(window.LifeHubNative?.setDarkMode)LifeHubNative.setDarkMode(data.theme==="dark")}
+function setTheme(){const dark=data.theme==="dark"||(data.theme==="system"&&window.matchMedia?.("(prefers-color-scheme: dark)").matches);document.body.classList.toggle("dark",!!dark);document.getElementById("themeBtn").innerHTML=ic(dark?"sun":"moon");if(window.LifeHubNative?.setDarkMode)LifeHubNative.setDarkMode(!!dark);applyAppearance()}
 function render(){welcome();let nav={home:"home",tasks:"tasks",habits:"habits",focus:"focus",notes:"notes",discover:"explore",family:"family"};document.querySelectorAll(".nav button").forEach(b=>{let v=b.dataset.view;b.classList.toggle("active",v===view);let label=v==="discover"?"Explore":v[0].toUpperCase()+v.slice(1);if(v==="family"&&familyUnreadCount)label+=" · "+familyUnreadCount;b.innerHTML=ic(nav[v])+"<span>"+label+"</span>"});document.getElementById("logo").innerHTML=ic("logo",25);main.innerHTML=({home,tasks,habits,focus,notes,discover,family}[view])();setTheme();if(view==="home")updateLiveClock();if(view==="focus")updateTimer();if(view==="discover")setTimeout(initExploreMap,100)}
 function go(v){if(!["home","tasks","habits","focus","notes","discover","family"].includes(v))return;view=v;render();if(view==="family")setTimeout(familyInit,0);scrollTo({top:0,behavior:"smooth"})}
 function taskToggle(idv){let t=data.tasks.find(x=>x.id===idv);if(!t)return;t.done=!t.done;t.doneAt=t.done?day():"";save();haptic();render();if(t.done)toast("Task completed — nice work")}
@@ -500,7 +501,31 @@ function closeSheet(){sheet.hidden=true;document.body.style.overflow=""}
 function showSheet(title,content){document.getElementById("sheetTitle").textContent=title;sheetContent.innerHTML=content;sheet.hidden=false;document.body.style.overflow="hidden"}
 function addHabitSheet(){showSheet("Add a habit",'<form id="habitForm" class="sheet-content"><label style="font-size:11px;font-weight:850;color:var(--muted)" for="habitInput">HABIT NAME</label><input class="input" id="habitInput" maxlength="55" placeholder="e.g. Read for five minutes" required><button class="primary full" type="submit">'+ic("plus")+' Add habit</button></form>');setTimeout(()=>document.getElementById("habitInput")?.focus(),100)}
 function exportBackup(){let txt=JSON.stringify({...data,exportedAt:new Date().toISOString()},null,2);if(window.LifeHubNative?.shareText){LifeHubNative.shareText("LifeHub backup",txt);return}let url=URL.createObjectURL(new Blob([txt],{type:"application/json"})),a=document.createElement("a");a.href=url;a.download="lifehub-backup.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1200);toast("Backup exported")}
-function settings(){showSheet("Settings",'<button class="sheet-action" data-sheet="theme">'+ic(data.theme==="dark"?"sun":"moon")+' Switch to '+(data.theme==="dark"?"light":"dark")+' theme</button><button class="sheet-action" data-sheet="export">'+ic("download")+' Export your LifeHub backup</button><p class="sub" style="line-height:1.7">Your tasks, habits and notes are stored on this device. Export a backup before clearing app data.</p><div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted)"><span>LifeHub for Android</span><b>v1.1.0</b></div>')}
+function applyAppearance(){
+ const p=data.appearance,glass=Math.max(0,Math.min(100,Number(p.glass)||0)),blur=Math.max(0,Math.min(24,Number(p.blur)||0)),motion=Math.max(50,Math.min(150,Number(p.motion)||100));
+ document.documentElement.style.setProperty("--lh-glass-alpha",String(.48+glass/100*.34));
+ document.documentElement.style.setProperty("--lh-glass-blur",blur+"px");
+ document.documentElement.style.setProperty("--lh-motion",p.reduceMotion?"0ms":Math.round(260*motion/100)+"ms");
+ document.body.classList.toggle("lh-reduce-motion",!!p.reduceMotion);
+ document.body.classList.toggle("lh-glass-off",glass===0);
+}
+function appearanceChange(key,value){
+ data.appearance[key]=value;save();applyAppearance();
+ const label=document.getElementById("appearance-"+key+"-value");
+ if(label)label.textContent=key==="blur"?value+" px":value+"%";
+}
+function settings(){
+ const p=data.appearance;
+ showSheet("Settings",
+ '<div class="settings-section"><div class="settings-title">LIQUID GLASS</div>'+
+ '<label class="settings-label" for="appearance-glass">Glass intensity <b id="appearance-glass-value">'+p.glass+'%</b></label><input class="settings-range" id="appearance-glass" data-appearance="glass" type="range" min="0" max="100" value="'+p.glass+'">'+
+ '<label class="settings-label" for="appearance-blur">Glass blur <b id="appearance-blur-value">'+p.blur+' px</b></label><input class="settings-range" id="appearance-blur" data-appearance="blur" type="range" min="0" max="24" value="'+p.blur+'">'+
+ '<label class="settings-label" for="appearance-motion">Animation speed <b id="appearance-motion-value">'+p.motion+'%</b></label><input class="settings-range" id="appearance-motion" data-appearance="motion" type="range" min="50" max="150" step="5" value="'+p.motion+'">'+
+ '<label class="settings-toggle"><span><b>Reduce motion</b><small>Use simpler transitions</small></span><input data-appearance="reduceMotion" type="checkbox" '+(p.reduceMotion?'checked':'')+'></label>'+
+ '<div class="settings-hint">Preview changes instantly. Preferences are saved on this device.</div></div>'+
+ '<div class="settings-section"><div class="settings-title">THEME</div><div class="settings-theme"><button class="chip '+(data.theme==="light"?"active":"")+'" data-theme-choice="light">Light</button><button class="chip '+(data.theme==="dark"?"active":"")+'" data-theme-choice="dark">Dark</button><button class="chip '+(data.theme==="system"?"active":"")+'" data-theme-choice="system">System</button></div></div>'+
+ '<button class="sheet-action" data-sheet="export">'+ic("download")+' Export your LifeHub backup</button><p class="sub" style="line-height:1.7">Your tasks, habits and notes are stored on this device. Export a backup before clearing app data.</p><div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted)"><span>LifeHub for Android</span><b>v1.2.0</b></div>');
+}
 function updateTimer(){let e=document.getElementById("timerText");if(!e)return;let n=left(),m=data.focus.mode,d=DUR[m]||1500,r=data.focus.end>Date.now();e.textContent=clock(n);document.getElementById("timerNote").textContent=r?"Time to stay present":n===0?"Ready for another round":"One thing at a time";document.getElementById("timerToggle").innerHTML=ic(r?"pause":"play")+(r?"Pause":n===d?"Start":"Resume");let arc=document.querySelector(".timer-ring .arc");if(arc)arc.style.strokeDashoffset=String(691*(1-n/d))}
 function timerTick(){if(!data.focus.end)return;let n=left();if(n<=0){clearInterval(timer);timer=null;data.focus.end=0;data.focus.left=0;if(data.focus.mode==="focus"){data.sessions++;toast("Focus session complete. Great work!")}else toast("Break finished. Ready when you are.");save();updateTimer();return}data.focus.left=n;updateTimer()}
 function setMode(m){clearInterval(timer);timer=null;if(!DUR[m])return;data.focus.mode=m;data.focus.left=DUR[m];data.focus.end=0;save();render()}
@@ -514,7 +539,8 @@ document.getElementById("themeBtn").addEventListener("click",()=>{data.theme=dat
 document.getElementById("settingsBtn").addEventListener("click",settings);
 document.getElementById("sheetClose").addEventListener("click",closeSheet);
 sheet.addEventListener("click",e=>{if(e.target===sheet)closeSheet()});
-sheetContent.addEventListener("click",e=>{let b=e.target.closest("[data-sheet]");if(!b)return;if(b.dataset.sheet==="theme"){data.theme=data.theme==="dark"?"light":"dark";save();setTheme();closeSheet();toast("Theme updated")}if(b.dataset.sheet==="export"){closeSheet();exportBackup()}});
+sheetContent.addEventListener("input",e=>{const el=e.target.closest("[data-appearance]");if(!el)return;const key=el.dataset.appearance;appearanceChange(key,key==="reduceMotion"?el.checked:Number(el.value))});
+sheetContent.addEventListener("click",e=>{const theme=e.target.closest("[data-theme-choice]");if(theme){data.theme=theme.dataset.themeChoice;save();setTheme();settings();return}const b=e.target.closest("[data-sheet]");if(b?.dataset.sheet==="export"){closeSheet();exportBackup()}});
 sheetContent.addEventListener("submit",e=>{if(e.target.id==="habitForm"){e.preventDefault();let n=document.getElementById("habitInput").value.trim();if(n){data.habits.push({id:id(),name:n,dates:[]});save();closeSheet();render();toast("Habit added")}}});
 document.addEventListener("visibilitychange",()=>{if(!document.hidden){timerTick();updateLiveClock()}});setInterval(()=>{if(!document.hidden)updateLiveClock()},1000);
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!sheet.hidden)closeSheet()});
@@ -535,6 +561,30 @@ window.LifeHubApp={back:()=>{if(!sheet.hidden){closeSheet();return true}if(view!
 .lh-device-action span{display:block;color:var(--muted);font-size:10px;font-weight:500;margin-top:4px}
 #lh-device-steps{font-size:24px;font-weight:900;letter-spacing:-.05em;color:var(--blue)}
 #lh-device-close{float:right;border:0;background:var(--surface2);border-radius:12px;padding:7px 10px;color:var(--ink)}
+
+/* LifeHub Liquid Glass */
+:root{--lh-glass-alpha:.72;--lh-glass-blur:18px;--lh-motion:260ms}
+.card,.stat,.nav,.sheet,.sheet-action,.iconbtn,.chip,.input,.textarea,.primary,.secondary,.danger,.habit-toggle,.task,.line,.habit-card,.settings-section,.hero-btn,.toast{transition-duration:var(--lh-motion)!important}
+.card,.stat,.nav,.sheet,.sheet-action,.iconbtn,.chip,.input,.textarea,.secondary,.habit-toggle,.settings-section{-webkit-backdrop-filter:blur(var(--lh-glass-blur)) saturate(1.35);backdrop-filter:blur(var(--lh-glass-blur)) saturate(1.35);border-color:color-mix(in srgb,var(--line) 72%,transparent)}
+.card,.stat,.settings-section{box-shadow:0 12px 32px #1c2d5010,inset 0 1px 0 #ffffff65}
+.nav{background:color-mix(in srgb,var(--surface) 74%,transparent)!important;border:1px solid #ffffff65;box-shadow:0 12px 38px #1c2d5020,inset 0 1px 0 #ffffff90}
+.sheet{background:color-mix(in srgb,var(--surface) 86%,transparent)!important;border:1px solid #ffffff80;box-shadow:0 24px 70px #11182730,inset 0 1px 0 #ffffffa0}
+.iconbtn,.chip,.secondary,.sheet-action{border:1px solid color-mix(in srgb,var(--line) 75%,transparent)}
+.primary,.hero-btn{box-shadow:0 8px 22px #4163eb30,inset 0 1px 0 #ffffff55}
+.card:active,.stat:active,.iconbtn:active,.chip:active,.primary:active,.secondary:active{transform:scale(.985)}
+.settings-section{background:color-mix(in srgb,var(--surface) calc(var(--lh-glass-alpha)*100%),transparent);border:1px solid var(--line);border-radius:20px;padding:15px;margin:0 0 13px}
+.settings-title{font-size:11px;font-weight:900;letter-spacing:.08em;margin-bottom:13px;color:var(--muted)}
+.settings-label{display:flex;justify-content:space-between;gap:12px;font-size:11px;font-weight:750;color:var(--muted);margin:13px 0 8px}
+.settings-label b{color:var(--blue);font-variant-numeric:tabular-nums}
+.settings-range{width:100%;accent-color:var(--blue);margin:0 0 7px}
+.settings-toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 0 2px;border-top:1px solid var(--line);font-size:12px}
+.settings-toggle span{display:grid;gap:4px}.settings-toggle small,.settings-hint{font-size:10px;color:var(--muted)}
+.settings-toggle input{width:20px;height:20px;accent-color:var(--blue)}
+.settings-hint{margin-top:12px;line-height:1.5}.settings-theme{display:flex;gap:8px;flex-wrap:wrap}
+body.lh-glass-off .card,body.lh-glass-off .stat,body.lh-glass-off .nav,body.lh-glass-off .sheet,body.lh-glass-off .settings-section{-webkit-backdrop-filter:none;backdrop-filter:none}
+body.lh-reduce-motion *,body.lh-reduce-motion *::before,body.lh-reduce-motion *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
+@media(max-width:600px){.card,.stat,.nav,.sheet,.settings-section{-webkit-backdrop-filter:blur(min(var(--lh-glass-blur),16px)) saturate(1.3);backdrop-filter:blur(min(var(--lh-glass-blur),16px)) saturate(1.3)}}
 </style>
 <button id="lh-device-launch" type="button" aria-expanded="false">Device tools</button>
 <section id="lh-device-panel" aria-label="Android device tools">
