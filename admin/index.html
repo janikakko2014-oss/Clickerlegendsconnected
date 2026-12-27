@@ -1,42 +1,360 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#071226"><title>PUPPE ADMIN — Clicker Legends 3D</title>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#071226">
+<title>PUPPE ADMIN — Clicker Legends 3D</title>
 <style>
-:root{color-scheme:dark;--bg:#071226;--panel:#101f3a;--line:#253d61;--muted:#9bb0cf;--text:#eff6ff;--cyan:#54d8ff;--blue:#6189ff;--gold:#ffcb6b;--green:#57dfad;--red:#ff7f91;--shadow:0 16px 42px #0005}*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 75% -10%,#183664 0,#071226 38rem);font:14px/1.5 Inter,system-ui,Segoe UI,sans-serif;color:var(--text);min-height:100vh}button,input,textarea,select{font:inherit}button{cursor:pointer}.shell{display:grid;grid-template-columns:250px minmax(0,1fr);min-height:100vh}aside{background:#071225dd;border-right:1px solid var(--line);padding:24px 16px;display:flex;flex-direction:column;gap:26px}.brand{display:flex;align-items:center;gap:12px;padding:4px 8px}.logo{height:42px;width:42px;border-radius:14px;background:linear-gradient(135deg,#40d9ff,#5a72ff);display:grid;place-items:center;color:#071226;font-weight:1000;font-size:21px;box-shadow:0 8px 24px #54d8ff33}.brand strong{display:block;font-size:15px;letter-spacing:.08em}.brand small{color:var(--muted);font-size:11px}.nav-label{color:#6883a9;font-size:10px;font-weight:800;letter-spacing:.17em;padding:0 12px;margin-bottom:-14px}nav{display:grid;gap:6px}.nav-btn{background:transparent;color:#aabbd5;border:1px solid transparent;text-align:left;border-radius:12px;padding:12px 13px;display:flex;gap:12px;align-items:center;transition:.16s}.nav-btn:hover,.nav-btn.active{background:#172d4e;border-color:#2d4d77;color:#fff}.nav-btn.active{box-shadow:inset 3px 0 var(--cyan)}.nav-btn span:first-child{width:20px;text-align:center;color:var(--cyan);font-size:16px}.aside-foot{margin-top:auto;border:1px solid var(--line);background:#0d1d35;border-radius:15px;padding:14px}.avatar{height:34px;width:34px;border-radius:50%;background:#213e68;display:grid;place-items:center;font-weight:800}.user-row{display:flex;align-items:center;gap:10px}.user-row small{color:var(--muted);display:block}.lock-note{color:#f3c97a;font-size:11px;margin-top:12px}main{min-width:0;padding:24px clamp(16px,3vw,42px) 48px;max-width:1600px;width:100%;margin:0 auto}.topbar{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:26px}.eyebrow{color:var(--cyan);font-size:10px;letter-spacing:.18em;font-weight:900}.topbar h1{font-size:clamp(23px,3vw,34px);line-height:1.15;margin:5px 0}.topbar p{margin:6px 0 0;color:var(--muted)}.top-actions{display:flex;gap:10px;align-items:center}.demo-pill{border:1px solid #795d2e;color:#ffd88d;background:#332919;padding:8px 12px;border-radius:100px;font-size:11px;font-weight:900;letter-spacing:.1em;white-space:nowrap}.btn{border:1px solid #355781;background:#17345b;color:#eaf5ff;border-radius:10px;padding:10px 14px;font-weight:750}.btn.primary{background:linear-gradient(135deg,#2c9bc3,#546cff);border:0}.btn:disabled{opacity:.42;cursor:not-allowed;filter:grayscale(.4)}.banner{display:flex;gap:12px;align-items:flex-start;background:#332919;border:1px solid #795d2e;color:#ffe0a2;padding:14px 16px;border-radius:14px;margin-bottom:24px}.banner b{display:block;color:#ffda8b}.banner p{margin:2px 0 0;color:#e4c997;font-size:12px}.view{display:none}.view.active{display:block}.section-head{display:flex;justify-content:space-between;align-items:end;gap:12px;margin:28px 0 14px}.section-head h2{margin:0;font-size:18px}.section-head p{margin:4px 0 0;color:var(--muted);font-size:12px}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.card{background:linear-gradient(145deg,#132848,#0e1c34);border:1px solid var(--line);border-radius:16px;padding:17px;box-shadow:var(--shadow);min-width:0}.metric-top{display:flex;justify-content:space-between;color:var(--muted);font-size:12px}.metric-icon{height:32px;width:32px;border-radius:10px;background:#1f3b61;display:grid;place-items:center;color:var(--cyan)}.metric{font-size:27px;font-weight:850;letter-spacing:-.04em;margin:12px 0 3px}.metric-sub{font-size:11px;color:var(--muted)}.good{color:var(--green)}.warn{color:var(--gold)}.bad{color:var(--red)}.two-col{display:grid;grid-template-columns:1.35fr 1fr;gap:14px}.list{display:grid;gap:10px}.row-item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid #223958}.row-item:last-child{border:0}.row-main{min-width:0}.row-main b{display:block;font-size:13px}.row-main small{display:block;color:var(--muted);font-size:11px}.tag{display:inline-flex;align-items:center;padding:4px 8px;border-radius:100px;font-size:10px;font-weight:800;background:#183c57;color:#aeeaff;border:1px solid #2d5a77;white-space:nowrap}.tag.gold{background:#3a301e;border-color:#796032;color:#ffdb91}.tag.red{background:#3b2330;border-color:#754054;color:#ffafbf}.tag.green{background:#15372f;border-color:#286b58;color:#9cf4d5}.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:14px;background:#0e1d35}table{width:100%;border-collapse:collapse;min-width:640px}th,td{text-align:left;padding:13px 15px;border-bottom:1px solid #203653}th{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:#7f9abb;background:#122541}td{font-size:12px;color:#dce8f8}tr:last-child td{border-bottom:0}.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:13px}.field{background:#0c1a30;border:1px solid #2c4569;color:#edf6ff;border-radius:10px;padding:10px 12px;min-width:220px;outline:none}.field:focus{border-color:var(--cyan)}textarea.field{width:100%;min-height:110px;resize:vertical}.empty{padding:34px;text-align:center;color:var(--muted);border:1px dashed #345171;border-radius:14px}.bar{height:8px;border-radius:20px;background:#0a172a;overflow:hidden;margin-top:9px}.bar i{display:block;height:100%;border-radius:20px;background:linear-gradient(90deg,#35badc,#6388ff)}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.field-label{display:block;font-size:11px;color:var(--muted);margin:0 0 6px}footer{color:#667f9f;font-size:11px;margin-top:30px;text-align:center}@media(max-width:1050px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.two-col{grid-template-columns:1fr}}@media(max-width:720px){.shell{grid-template-columns:1fr}aside{padding:12px;gap:12px;border-right:0;border-bottom:1px solid var(--line)}.brand{padding:0 5px}.nav-label,.aside-foot{display:none}nav{display:flex;overflow:auto;padding-bottom:2px}.nav-btn{white-space:nowrap;padding:9px 11px}.topbar{align-items:flex-start;flex-direction:column}.top-actions{width:100%;justify-content:space-between}main{padding-top:18px}.grid{gap:9px}.card{padding:13px}.metric{font-size:23px}.form-grid{grid-template-columns:1fr}}@media(max-width:390px){.grid{grid-template-columns:1fr 1fr}.metric{font-size:20px}.nav-btn{font-size:11px}}
-</style></head>
-<body><div class="shell">
-<aside><div class="brand"><div class="logo">P</div><div><strong>PUPPE ADMIN</strong><small>CLICKER LEGENDS 3D</small></div></div><div class="nav-label">CONTROL CENTER</div>
-<nav id="nav">
-<button class="nav-btn active" data-view="overview"><span>◈</span> Overview</button><button class="nav-btn" data-view="players"><span>♙</span> Players</button><button class="nav-btn" data-view="moderation"><span>⚑</span> Moderation</button><button class="nav-btn" data-view="reports"><span>▤</span> Reports</button><button class="nav-btn" data-view="broadcasts"><span>◉</span> Broadcasts</button><button class="nav-btn" data-view="server"><span>⌁</span> Server health</button><button class="nav-btn" data-view="audit"><span>≡</span> Audit log</button>
-</nav><div class="aside-foot"><div class="user-row"><div class="avatar">P</div><div><b>Admin preview</b><small>Not authenticated</small></div></div><div class="lock-note">● Server connection required</div></div></aside>
-<main><header class="topbar"><div><div class="eyebrow">GAME OPERATIONS / ADMINISTRATION</div><h1 id="page-title">Server overview</h1><p id="page-subtitle">A preview of the PUPPE ADMIN control center.</p></div><div class="top-actions"><span class="demo-pill">DEMO DATA ONLY</span><button class="btn" disabled>Sign in unavailable</button></div></header>
-<div class="banner"><span>⚠</span><div><b>Admin backend is not connected</b><p>This page is a safe UI preview. It uses sample data only. Player actions, bans, role changes, announcements and server controls are disabled until secure server-side authentication and permissions are configured.</p></div></div>
-<section class="view active" id="view-overview"><div class="grid">
-<article class="card"><div class="metric-top">Players online <span class="metric-icon">♙</span></div><div class="metric">—</div><div class="metric-sub">Live connection required</div></article>
-<article class="card"><div class="metric-top">Reports waiting <span class="metric-icon">⚑</span></div><div class="metric">—</div><div class="metric-sub">Moderation API not connected</div></article>
-<article class="card"><div class="metric-top">Server status <span class="metric-icon">⌁</span></div><div class="metric warn">Offline</div><div class="metric-sub">No server heartbeat received</div></article>
-<article class="card"><div class="metric-top">Admin actions <span class="metric-icon">◎</span></div><div class="metric">0</div><div class="metric-sub">No live admin session</div></article></div>
-<div class="section-head"><div><h2>System overview</h2><p>Live metrics appear after a trusted server is connected.</p></div></div>
-<div class="two-col"><article class="card"><h3>Service status</h3><div class="list">
-<div class="row-item"><div class="row-main"><b>Game API</b><small>Waiting for endpoint configuration</small></div><span class="tag gold">Not connected</span></div>
-<div class="row-item"><div class="row-main"><b>Database</b><small>No database health check</small></div><span class="tag gold">Not connected</span></div>
-<div class="row-item"><div class="row-main"><b>Authentication</b><small>Admin sign-in not configured</small></div><span class="tag red">Locked</span></div>
-<div class="row-item"><div class="row-main"><b>Realtime rooms</b><small>Multiplayer service not configured</small></div><span class="tag gold">Offline</span></div></div></article>
-<article class="card"><h3>Security checklist</h3><div class="list">
-<div class="row-item"><div class="row-main"><b>Server-side role checks</b><small>Required before enabling actions</small></div><span class="tag gold">Pending</span></div>
-<div class="row-item"><div class="row-main"><b>Admin audit logging</b><small>Must be immutable and server-written</small></div><span class="tag gold">Pending</span></div>
-<div class="row-item"><div class="row-main"><b>Rate limiting</b><small>Protect auth and moderation routes</small></div><span class="tag gold">Pending</span></div></div></article></div></section>
-<section class="view" id="view-players"><div class="section-head"><div><h2>Player directory</h2><p>Example profiles shown to preview layout — not real players.</p></div><span class="tag">SAMPLE DATA</span></div><div class="toolbar"><input class="field" id="player-search" placeholder="Search demo player or ID..." aria-label="Search demo players"><button class="btn" disabled>Export</button></div><div class="table-wrap"><table><thead><tr><th>Player</th><th>Player ID</th><th>Level</th><th>Last seen</th><th>Status</th><th>Action</th></tr></thead><tbody id="players-body"></tbody></table></div><p class="metric-sub">Search filters local sample rows only. View, warn, mute, kick and ban actions are not enabled.</p></section>
-<section class="view" id="view-moderation"><div class="section-head"><div><h2>Moderation queue</h2><p>Controls are deliberately locked in this preview.</p></div><span class="tag gold">SERVER REQUIRED</span></div><div class="grid"><article class="card"><div class="metric-top">Warnings</div><div class="metric">—</div><div class="metric-sub">No live moderation data</div></article><article class="card"><div class="metric-top">Active mutes</div><div class="metric">—</div><div class="metric-sub">No live moderation data</div></article><article class="card"><div class="metric-top">Active bans</div><div class="metric">—</div><div class="metric-sub">No live moderation data</div></article><article class="card"><div class="metric-top">Appeals</div><div class="metric">—</div><div class="metric-sub">No live moderation data</div></article></div><div class="section-head"><div><h2>Recent actions</h2><p>No real moderation actions have been taken.</p></div></div><div class="empty">Moderation timeline will load after authenticated API connection.</div><div class="toolbar" style="margin-top:14px"><button class="btn" disabled>Warn player</button><button class="btn" disabled>Mute player</button><button class="btn" disabled>Kick player</button><button class="btn" disabled>Ban player</button></div></section>
-<section class="view" id="view-reports"><div class="section-head"><div><h2>Player reports</h2><p>Report review and resolution require a connected moderation service.</p></div></div><div class="empty">No live reports available. Demo mode does not accept or store player reports.</div><div class="toolbar" style="margin-top:14px"><button class="btn" disabled>Assign report</button><button class="btn" disabled>Resolve report</button><button class="btn" disabled>Escalate</button></div></section>
-<section class="view" id="view-broadcasts"><div class="section-head"><div><h2>Announcements</h2><p>Drafting is shown for layout only; publishing is not connected.</p></div></div><article class="card"><div class="form-grid"><div><label class="field-label" for="announce-title">Announcement title</label><input id="announce-title" class="field" style="width:100%" placeholder="Server update"></div><div><label class="field-label" for="announce-audience">Audience</label><select class="field" id="announce-audience" style="width:100%" disabled><option>All players</option><option>Online players</option></select></div></div><div style="margin-top:14px"><label class="field-label" for="announce-body">Message</label><textarea class="field" id="announce-body" placeholder="Write an announcement..." disabled></textarea></div><div class="toolbar" style="margin-top:14px"><button class="btn primary" disabled>Publish announcement</button><button class="btn" disabled>Schedule</button></div><p class="metric-sub">Publishing will require a server-verified administrator role and an audit log entry.</p></article></section>
-<section class="view" id="view-server"><div class="section-head"><div><h2>Server health</h2><p>No live telemetry has been received.</p></div><span class="tag red">OFFLINE</span></div><div class="grid"><article class="card"><div class="metric-top">CPU usage</div><div class="metric">—</div><div class="bar"><i style="width:0"></i></div></article><article class="card"><div class="metric-top">Memory</div><div class="metric">—</div><div class="bar"><i style="width:0"></i></div></article><article class="card"><div class="metric-top">Network latency</div><div class="metric">—</div><div class="metric-sub">No heartbeat</div></article><article class="card"><div class="metric-top">Active rooms</div><div class="metric">—</div><div class="metric-sub">Multiplayer not configured</div></article></div><div class="section-head"><div><h2>Operations</h2><p>Emergency actions stay disabled unless the server authorizes them.</p></div></div><div class="toolbar"><button class="btn" disabled>Maintenance mode</button><button class="btn" disabled>Restart service</button><button class="btn" disabled>Refresh metrics</button></div></section>
-<section class="view" id="view-audit"><div class="section-head"><div><h2>Audit log</h2><p>Admin actions must be recorded by the backend, never trusted to the browser.</p></div><span class="tag">NO LIVE EVENTS</span></div><div class="empty">No audit log is available because no authenticated admin session or server is connected.</div></section>
-<footer>Clicker Legends 3D · PUPPE ADMIN preview · Sample values are illustrative and do not represent live accounts or services.</footer>
-</main></div>
+:root{color-scheme:dark;--bg:#071226;--panel:#10213d;--line:#294466;--muted:#9bb0cf;--text:#eff6ff;--cyan:#54d8ff;--blue:#6189ff;--gold:#ffcb6b;--green:#57dfad;--red:#ff7f91;--shadow:0 16px 42px #0005}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 75% -10%,#183664 0,#071226 38rem);font:14px/1.5 Inter,system-ui,Segoe UI,sans-serif;color:var(--text);min-height:100vh}button,input,textarea,select{font:inherit}button{cursor:pointer}
+.shell{display:grid;grid-template-columns:245px minmax(0,1fr);min-height:100vh}aside{background:#071225ee;border-right:1px solid var(--line);padding:22px 15px;display:flex;flex-direction:column;gap:24px}
+.brand{display:flex;align-items:center;gap:12px;padding:4px 8px}.logo{height:42px;width:42px;border-radius:14px;background:linear-gradient(135deg,#40d9ff,#5a72ff);display:grid;place-items:center;color:#071226;font-weight:1000;font-size:21px;box-shadow:0 8px 24px #54d8ff33}.brand strong{display:block;font-size:15px;letter-spacing:.08em}.brand small{color:var(--muted);font-size:11px}
+.nav-label{color:#6883a9;font-size:10px;font-weight:800;letter-spacing:.17em;padding:0 12px;margin-bottom:-14px}nav{display:grid;gap:6px}.nav-btn{background:transparent;color:#aabbd5;border:1px solid transparent;text-align:left;border-radius:12px;padding:12px 13px;display:flex;gap:12px;align-items:center}.nav-btn:hover,.nav-btn.active{background:#172d4e;border-color:#2d4d77;color:#fff}.nav-btn.active{box-shadow:inset 3px 0 var(--cyan)}.nav-btn span:first-child{width:20px;text-align:center;color:var(--cyan);font-size:16px}
+.aside-foot{margin-top:auto;border:1px solid var(--line);background:#0d1d35;border-radius:15px;padding:14px}.user-row{display:flex;align-items:center;gap:10px}.avatar{height:34px;width:34px;border-radius:50%;background:#213e68;display:grid;place-items:center;font-weight:800}.user-row small{color:var(--muted);display:block}.lock-note{color:#f3c97a;font-size:11px;margin-top:12px}
+main{min-width:0;padding:24px clamp(16px,3vw,42px) 48px;max-width:1600px;width:100%;margin:0 auto}.topbar{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:24px}.eyebrow{color:var(--cyan);font-size:10px;letter-spacing:.18em;font-weight:900}.topbar h1{font-size:clamp(23px,3vw,34px);line-height:1.15;margin:5px 0}.topbar p{margin:6px 0 0;color:var(--muted)}.top-actions{display:flex;gap:10px;align-items:center}
+.btn{border:1px solid #355781;background:#17345b;color:#eaf5ff;border-radius:10px;padding:10px 14px;font-weight:750}.btn.primary{background:linear-gradient(135deg,#2c9bc3,#546cff);border:0}.btn.danger{border-color:#794456;background:#482736}.btn:disabled{opacity:.42;cursor:not-allowed}.banner{display:flex;gap:12px;align-items:flex-start;background:#332919;border:1px solid #795d2e;color:#ffe0a2;padding:14px 16px;border-radius:14px;margin-bottom:20px}.banner b{display:block;color:#ffda8b}.banner p{margin:2px 0 0;color:#e4c997;font-size:12px}
+.card{background:linear-gradient(145deg,#132848,#0e1c34);border:1px solid var(--line);border-radius:16px;padding:17px;box-shadow:var(--shadow);min-width:0}.auth-card{max-width:480px;margin:6vh auto;padding:24px}.auth-card h2{margin:0 0 6px}.auth-card p{color:var(--muted);margin:0 0 18px}.field-label{display:block;font-size:11px;color:var(--muted);margin:12px 0 6px}.field{width:100%;background:#0c1a30;border:1px solid #2c4569;color:#edf6ff;border-radius:10px;padding:11px 12px;outline:none}.field:focus{border-color:var(--cyan)}textarea.field{min-height:110px;resize:vertical}
+.status{padding:8px 11px;border:1px solid #3b5b7d;background:#132b4b;border-radius:10px;color:#b9d1ee;font-size:12px}.status.ok{border-color:#286b58;color:#9cf4d5}.status.err{border-color:#754054;color:#ffafbf}.status.warn{border-color:#796032;color:#ffdb91}
+.view{display:none}.view.active{display:block}.section-head{display:flex;justify-content:space-between;align-items:end;gap:12px;margin:24px 0 13px}.section-head h2{margin:0;font-size:18px}.section-head p{margin:4px 0 0;color:var(--muted);font-size:12px}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.metric-top{display:flex;justify-content:space-between;color:var(--muted);font-size:12px}.metric{font-size:27px;font-weight:850;letter-spacing:-.04em;margin:12px 0 3px}.metric-sub{font-size:11px;color:var(--muted)}.good{color:var(--green)}.warn{color:var(--gold)}.bad{color:var(--red)}
+.two-col{display:grid;grid-template-columns:1.3fr 1fr;gap:14px}.list{display:grid;gap:10px}.row-item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid #223958}.row-item:last-child{border:0}.row-main{min-width:0}.row-main b{display:block;font-size:13px}.row-main small{display:block;color:var(--muted);font-size:11px;overflow-wrap:anywhere}
+.tag{display:inline-flex;align-items:center;padding:4px 8px;border-radius:100px;font-size:10px;font-weight:800;background:#183c57;color:#aeeaff;border:1px solid #2d5a77;white-space:nowrap}.tag.gold{background:#3a301e;border-color:#796032;color:#ffdb91}.tag.red{background:#3b2330;border-color:#754054;color:#ffafbf}.tag.green{background:#15372f;border-color:#286b58;color:#9cf4d5}
+.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:14px;background:#0e1d35}table{width:100%;border-collapse:collapse;min-width:620px}th,td{text-align:left;padding:13px 15px;border-bottom:1px solid #203653}th{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:#7f9abb;background:#122541}td{font-size:12px;color:#dce8f8;overflow-wrap:anywhere}tr:last-child td{border-bottom:0}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:13px}.toolbar .field{max-width:340px}.empty{padding:34px;text-align:center;color:var(--muted);border:1px dashed #345171;border-radius:14px}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.hidden{display:none!important}.subtle{font-size:11px;color:var(--muted)}.modal{position:fixed;inset:0;background:#020916cc;display:none;place-items:center;padding:18px;z-index:10}.modal.open{display:grid}.modal-card{width:min(520px,100%);background:#10213d;border:1px solid #355781;border-radius:18px;padding:20px;box-shadow:var(--shadow)}.modal-card h2{margin:0 0 12px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:15px}
+footer{color:#667f9f;font-size:11px;margin-top:30px;text-align:center}
+@media(max-width:1050px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.two-col{grid-template-columns:1fr}}@media(max-width:720px){.shell{grid-template-columns:1fr}aside{padding:12px;gap:12px;border-right:0;border-bottom:1px solid var(--line)}.brand{padding:0 5px}.nav-label,.aside-foot{display:none}nav{display:flex;overflow:auto;padding-bottom:2px}.nav-btn{white-space:nowrap;padding:9px 11px;font-size:12px}.topbar{align-items:flex-start;flex-direction:column}.top-actions{width:100%;justify-content:space-between}main{padding-top:18px}.grid{gap:9px}.card{padding:13px}.metric{font-size:23px}.form-grid{grid-template-columns:1fr}}@media(max-width:390px){.grid{grid-template-columns:1fr 1fr}.metric{font-size:20px}}
+</style>
+</head>
+<body>
+<div id="login-screen">
+  <article class="card auth-card">
+    <div class="brand" style="padding:0 0 18px"><div class="logo">P</div><div><strong>PUPPE ADMIN</strong><small>CLICKER LEGENDS 3D</small></div></div>
+    <div class="eyebrow">SECURE ADMIN SIGN-IN</div><h2>Welcome back</h2>
+    <p>Sign in using the account that has an admin or moderator role in the game database.</p>
+    <form id="login-form">
+      <label class="field-label" for="email">Email</label><input id="email" class="field" type="email" autocomplete="username" required>
+      <label class="field-label" for="password">Password</label><input id="password" class="field" type="password" autocomplete="current-password" required>
+      <div style="height:14px"></div><button class="btn primary" style="width:100%" type="submit">Sign in securely</button>
+    </form>
+    <p id="login-message" class="status" style="margin-top:14px">Your sign-in is checked by Supabase Auth and the server admin_roles table.</p>
+    <div class="subtle" style="margin-top:12px">This page does not store your password or save your access token between page loads.</div>
+  </article>
+</div>
+
+<div id="app" class="shell hidden">
+<aside>
+  <div class="brand"><div class="logo">P</div><div><strong>PUPPE ADMIN</strong><small>CLICKER LEGENDS 3D</small></div></div>
+  <div class="nav-label">CONTROL CENTER</div>
+  <nav id="nav">
+    <button class="nav-btn active" data-view="overview"><span>◈</span> Overview</button>
+    <button class="nav-btn" data-view="players"><span>♙</span> Players</button>
+    <button class="nav-btn" data-view="moderation"><span>⚑</span> Moderation</button>
+    <button class="nav-btn" data-view="reports"><span>▤</span> Reports</button>
+    <button class="nav-btn" data-view="broadcasts"><span>◉</span> Broadcasts</button>
+    <button class="nav-btn" data-view="server"><span>⌁</span> Server</button>
+    <button class="nav-btn" data-view="audit"><span>≡</span> Audit log</button>
+  </nav>
+  <div class="aside-foot"><div class="user-row"><div class="avatar">P</div><div><b id="admin-email">Admin</b><small id="admin-role">Authenticated</small></div></div><div class="lock-note">● Server-verified role</div></div>
+</aside>
+<main>
+<header class="topbar"><div><div class="eyebrow">GAME OPERATIONS / ADMINISTRATION</div><h1 id="page-title">Server overview</h1><p id="page-subtitle">Live game administration.</p></div><div class="top-actions"><span id="session-status" class="status ok">Authenticated</span><button id="logout" class="btn">Sign out</button></div></header>
+<div id="global-message" class="status hidden" role="status" style="margin-bottom:16px"></div>
+
+<section class="view active" id="view-overview">
+ <div class="grid">
+  <article class="card"><div class="metric-top">Players registered</div><div class="metric" id="metric-players">—</div><div class="metric-sub">Player profiles</div></article>
+  <article class="card"><div class="metric-top">Open reports</div><div class="metric" id="metric-reports">—</div><div class="metric-sub">Awaiting review</div></article>
+  <article class="card"><div class="metric-top">Servers online</div><div class="metric" id="metric-servers">—</div><div class="metric-sub">Fresh heartbeats</div></article>
+  <article class="card"><div class="metric-top">Admin role</div><div class="metric" id="metric-role" style="font-size:22px">—</div><div class="metric-sub">Verified on the server</div></article>
+ </div>
+ <div class="section-head"><div><h2>Server health</h2><p>Live values are empty until a server heartbeat service is connected.</p></div><button class="btn" id="refresh-overview">Refresh</button></div>
+ <div class="table-wrap"><table><thead><tr><th>Server</th><th>Status</th><th>Players</th><th>Rooms</th><th>Latency</th><th>Last heartbeat</th></tr></thead><tbody id="overview-servers"></tbody></table></div>
+ <div class="section-head"><div><h2>Recent admin activity</h2><p>Actions written to the server audit log.</p></div></div><div id="overview-audit" class="card list"></div>
+</section>
+
+<section class="view" id="view-players">
+ <div class="section-head"><div><h2>Player directory</h2><p>Search player profiles and inspect server-saved details.</p></div></div>
+ <div class="toolbar"><input id="player-search" class="field" placeholder="Search username..."><button id="player-search-btn" class="btn">Search</button></div>
+ <div class="table-wrap"><table><thead><tr><th>Username</th><th>Player ID</th><th>Created</th><th>Action</th></tr></thead><tbody id="players-body"></tbody></table></div>
+ <p class="subtle">Player actions are checked against admin_roles on the server. A kick/ban record is stored, but a live game host must consume sanctions to enforce it in active rooms.</p>
+</section>
+
+<section class="view" id="view-moderation">
+ <div class="section-head"><div><h2>Moderation tools</h2><p>Enter the player ID from the directory and select the moderation action.</p></div></div>
+ <article class="card">
+  <label class="field-label" for="mod-target">Target player UUID</label><input id="mod-target" class="field" placeholder="Select a player from Players or paste their UUID">
+  <div class="form-grid">
+   <div><label class="field-label" for="mod-action">Action</label><select id="mod-action" class="field"><option value="warn">Warn</option><option value="mute">Mute</option><option value="unmute">Unmute</option><option value="kick">Kick (recorded)</option><option value="temp_ban">Temporary ban</option><option value="perma_ban">Permanent ban (admin only)</option><option value="unban">Unban (admin only)</option></select></div>
+   <div><label class="field-label" for="mod-duration">Duration seconds (temporary ban / timed mute)</label><input id="mod-duration" type="number" min="60" max="2592000" class="field" placeholder="3600"></div>
+  </div>
+  <label class="field-label" for="mod-reason">Reason (max 500 characters)</label><textarea id="mod-reason" class="field" maxlength="500" placeholder="Explain the moderation reason..."></textarea>
+  <div class="actions"><button id="mod-submit" class="btn danger">Submit moderation action</button></div>
+  <p class="subtle">Every action is recorded together with a server audit entry. The API does not claim that a live session was disconnected; active session enforcement needs a game-host check.</p>
+ </article>
+</section>
+
+<section class="view" id="view-reports">
+ <div class="section-head"><div><h2>Player reports</h2><p>Review and resolve reports submitted by players.</p></div></div>
+ <div class="toolbar"><select id="report-status" class="field"><option value="open">Open</option><option value="reviewing">Reviewing</option><option value="resolved">Resolved</option><option value="dismissed">Dismissed</option></select><button id="reports-load" class="btn">Load reports</button></div>
+ <div id="reports-list" class="list"></div>
+</section>
+
+<section class="view" id="view-broadcasts">
+ <div class="section-head"><div><h2>Announcements</h2><p>Create a server message for the game client.</p></div></div>
+ <article class="card">
+  <label class="field-label" for="announce-title">Title</label><input id="announce-title" class="field" maxlength="100" placeholder="Server update">
+  <label class="field-label" for="announce-body">Message</label><textarea id="announce-body" class="field" maxlength="3000" placeholder="Write an announcement..."></textarea>
+  <div class="form-grid"><div><label class="field-label" for="announce-audience">Audience</label><select id="announce-audience" class="field"><option value="all">All players</option><option value="online">Online players</option></select></div><div><label class="field-label" for="announce-published">Publish now?</label><select id="announce-published" class="field"><option value="true">Yes</option><option value="false">Save as draft</option></select></div></div>
+  <div class="actions"><button id="announce-submit" class="btn primary">Save announcement</button><button id="announcements-load" class="btn">Refresh list</button></div>
+ </article>
+ <div class="section-head"><div><h2>Recent announcements</h2></div></div><div id="announcements-list" class="list"></div>
+</section>
+
+<section class="view" id="view-server">
+ <div class="section-head"><div><h2>Server settings and health</h2><p>Settings save to the server. No game host is connected yet.</p></div><button id="server-refresh" class="btn">Refresh</button></div>
+ <div class="grid">
+  <article class="card"><div class="metric-top">Server heartbeats</div><div class="metric" id="server-count">—</div><div class="metric-sub">Received from game hosts</div></article>
+  <article class="card"><div class="metric-top">Maintenance</div><div class="metric" id="maintenance-state">Unknown</div><div class="metric-sub">Global server setting</div></article>
+ </div>
+ <div class="section-head"><div><h2>Operations settings</h2><p>Admin role required.</p></div></div>
+ <article class="card">
+  <div class="row-item"><div class="row-main"><b>Maintenance mode</b><small>Show maintenance state to clients</small></div><select id="maintenance-toggle" class="field" style="width:130px;min-width:130px"><option value="false">Off</option><option value="true">On</option></select></div>
+  <label class="field-label" for="server-message">Server message</label><input id="server-message" class="field" maxlength="300" placeholder="Welcome to Clicker Legends 3D">
+  <div class="actions"><button id="settings-save" class="btn primary">Save settings</button></div>
+ </article>
+ <div class="section-head"><div><h2>Heartbeat data</h2></div></div><div id="heartbeat-list" class="list"></div>
+</section>
+
+<section class="view" id="view-audit">
+ <div class="section-head"><div><h2>Audit log</h2><p>Server-written administrative history.</p></div><button id="audit-refresh" class="btn">Refresh</button></div>
+ <div class="table-wrap"><table><thead><tr><th>Time</th><th>Actor</th><th>Action</th><th>Target</th><th>Details</th></tr></thead><tbody id="audit-body"></tbody></table></div>
+</section>
+<footer>Clicker Legends 3D · PUPPE ADMIN · Admin actions require server-side roles and an authenticated session.</footer>
+</main>
+</div>
+
+<div id="player-modal" class="modal"><article class="modal-card"><h2>Player profile</h2><div id="player-details"></div><div class="actions"><button id="use-player" class="btn primary">Use player in moderation</button><button id="close-player" class="btn">Close</button></div></article></div>
+
 <script>
-const pages={overview:["Server overview","A preview of the PUPPE ADMIN control center."],players:["Player directory","Search sample profiles and preview the player layout."],moderation:["Moderation queue","Review workflow preview — server actions are locked."],reports:["Player reports","Reports and escalation preview."],broadcasts:["Announcements","Draft and publish workflow preview."],server:["Server health","Live telemetry and operations preview."],audit:["Audit log","Server-recorded administrator activity preview."]};
-const demoPlayers=[{name:"SkyFox",id:"demo-001",level:42},{name:"PixelPanda",id:"demo-002",level:18},{name:"NovaBunny",id:"demo-003",level:87},{name:"FrostByte",id:"demo-004",level:9},{name:"CometCat",id:"demo-005",level:126}];
-function renderPlayers(filter){const body=document.getElementById("players-body");const rows=demoPlayers.filter(p=>(p.name+" "+p.id).toLowerCase().includes((filter||"").toLowerCase()));body.innerHTML=rows.length?rows.map(p=>"<tr><td><b>"+p.name+"</b></td><td>"+p.id+"</td><td>"+p.level+"</td><td>Sample only</td><td><span class='tag'>Demo</span></td><td><button class='btn' disabled>Locked</button></td></tr>").join(""):"<tr><td colspan='6'>No sample player matches that search.</td></tr>";}
-document.querySelectorAll(".nav-btn").forEach(button=>button.addEventListener("click",()=>{document.querySelectorAll(".nav-btn").forEach(b=>b.classList.remove("active"));document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));button.classList.add("active");const key=button.dataset.view;document.getElementById("view-"+key).classList.add("active");document.getElementById("page-title").textContent=pages[key][0];document.getElementById("page-subtitle").textContent=pages[key][1];}));
-document.getElementById("player-search").addEventListener("input",event=>renderPlayers(event.target.value));renderPlayers("");
-</script></body></html>
+"use strict";
+const SUPABASE_URL = "https://xzbzyfszernxiziddvjd.supabase.co";
+const SUPABASE_KEY = "sb_publishable_phznBCFrdI9Yg8UcwauRLA_yEvMpGSu";
+const ADMIN_API = SUPABASE_URL + "/functions/v1/admin-api";
+let accessToken = "";
+let signedUser = null;
+let adminRole = "";
+let selectedPlayerId = "";
+
+const $ = (id) => document.getElementById(id);
+const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
+const dateText = (value) => value ? new Date(value).toLocaleString() : "—";
+
+function showMessage(message, type) {
+  const box = $("global-message");
+  box.textContent = message;
+  box.className = "status " + (type || "") ;
+  box.classList.remove("hidden");
+  window.setTimeout(() => box.classList.add("hidden"), 7000);
+}
+function setLoginMessage(message, isError) {
+  $("login-message").textContent = message;
+  $("login-message").className = "status " + (isError ? "err" : "");
+}
+async function authRequest(path, body) {
+  const response = await fetch(SUPABASE_URL + path, {
+    method: "POST",
+    headers: {"apikey":SUPABASE_KEY,"Content-Type":"application/json"},
+    body: JSON.stringify(body)
+  });
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(result.msg || result.message || result.error_description || result.error || "Authentication failed");
+  return result;
+}
+async function api(action, method, body, query) {
+  if (!accessToken) throw new Error("Please sign in again.");
+  const suffix = query ? "&" + query : "";
+  const response = await fetch(ADMIN_API + "?action=" + encodeURIComponent(action) + suffix, {
+    method: method || "GET",
+    headers: {"apikey":SUPABASE_KEY,"Authorization":"Bearer " + accessToken,"Content-Type":"application/json"},
+    body: method === "POST" ? JSON.stringify(body || {}) : undefined
+  });
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(result.error || result.msg || "Admin API request failed (" + response.status + ")");
+  return result;
+}
+
+$("login-form").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const button = $("login-form").querySelector("button");
+  button.disabled = true;
+  setLoginMessage("Checking account and administrator role…", false);
+  try {
+    const auth = await authRequest("/auth/v1/token?grant_type=password", {email:$("email").value.trim(),password:$("password").value});
+    accessToken = auth.access_token || "";
+    signedUser = auth.user || null;
+    if (!accessToken || !signedUser) throw new Error("No signed-in session was returned.");
+    const overview = await api("overview", "GET");
+    adminRole = overview.role;
+    $("admin-email").textContent = signedUser.email || "Admin";
+    $("admin-role").textContent = adminRole.toUpperCase();
+    $("metric-role").textContent = adminRole.toUpperCase();
+    $("login-screen").classList.add("hidden");
+    $("app").classList.remove("hidden");
+    $("session-status").textContent = "Signed in · " + adminRole;
+    await loadOverview(overview);
+    await loadPlayers("");
+  } catch (error) {
+    accessToken = ""; signedUser = null; adminRole = "";
+    setLoginMessage(error.message || "Sign-in failed.", true);
+  } finally {
+    button.disabled = false;
+  }
+});
+
+$("logout").addEventListener("click", () => {
+  accessToken = ""; signedUser = null; adminRole = "";
+  $("password").value = "";
+  $("app").classList.add("hidden");
+  $("login-screen").classList.remove("hidden");
+  setLoginMessage("You have signed out.", false);
+});
+
+const pages = {
+  overview:["Server overview","Live game administration."],
+  players:["Player directory","Search and inspect player accounts."],
+  moderation:["Moderation tools","Submit audited moderation actions."],
+  reports:["Player reports","Review and resolve player reports."],
+  broadcasts:["Announcements","Publish server messages."],
+  server:["Server operations","Monitor heartbeats and update settings."],
+  audit:["Audit log","View the server-written admin history."]
+};
+document.querySelectorAll(".nav-btn").forEach((button) => button.addEventListener("click", async () => {
+  document.querySelectorAll(".nav-btn").forEach((b) => b.classList.remove("active"));
+  document.querySelectorAll(".view").forEach((v) => v.classList.remove("active"));
+  button.classList.add("active");
+  const key = button.dataset.view;
+  $("view-" + key).classList.add("active");
+  $("page-title").textContent = pages[key][0];
+  $("page-subtitle").textContent = pages[key][1];
+  try {
+    if (key === "overview") await loadOverview();
+    if (key === "players") await loadPlayers($("player-search").value);
+    if (key === "reports") await loadReports();
+    if (key === "broadcasts") await loadAnnouncements();
+    if (key === "server") await loadServer();
+    if (key === "audit") await loadAudit();
+  } catch (error) { showMessage(error.message, "err"); }
+}));
+
+async function loadOverview(preloaded) {
+  const data = preloaded || await api("overview");
+  $("metric-players").textContent = data.players_total ?? "—";
+  $("metric-reports").textContent = data.reports_open ?? "—";
+  const servers = data.servers || [];
+  const online = servers.filter((s) => s.status === "online" || s.status === "degraded").length;
+  $("metric-servers").textContent = online;
+  $("metric-role").textContent = (data.role || adminRole).toUpperCase();
+  $("overview-servers").innerHTML = servers.length ? servers.map((s) => "<tr><td>"+escapeHtml(s.server_id)+"</td><td><span class='tag "+(s.status==="online"?"green":"gold")+"'>"+escapeHtml(s.status)+"</span></td><td>"+escapeHtml(s.players_online)+"</td><td>"+escapeHtml(s.rooms_active)+"</td><td>"+escapeHtml(s.latency_ms ?? "—")+"</td><td>"+escapeHtml(dateText(s.updated_at))+"</td></tr>").join("") : "<tr><td colspan='6'>No server heartbeat is connected yet.</td></tr>";
+  $("overview-audit").innerHTML = (data.recent_audit || []).length ? data.recent_audit.map((x) => "<div class='row-item'><div class='row-main'><b>"+escapeHtml(x.action)+"</b><small>"+escapeHtml(x.actor_user_id)+" · "+escapeHtml(dateText(x.created_at))+"</small></div><span class='tag'>Logged</span></div>").join("") : "<div class='empty'>No admin activity yet.</div>";
+}
+$("refresh-overview").addEventListener("click", () => loadOverview().catch((e) => showMessage(e.message,"err")));
+
+async function loadPlayers(search) {
+  const data = await api("players", "GET", null, "q=" + encodeURIComponent(search || "") + "&limit=75");
+  const players = data.players || [];
+  $("players-body").innerHTML = players.length ? players.map((p) => "<tr><td><b>"+escapeHtml(p.username)+"</b></td><td>"+escapeHtml(p.user_id)+"</td><td>"+escapeHtml(dateText(p.created_at))+"</td><td><button class='btn' data-profile='"+escapeHtml(p.user_id)+"'>View / moderate</button></td></tr>").join("") : "<tr><td colspan='4'>No player profiles found.</td></tr>";
+  document.querySelectorAll("[data-profile]").forEach((button) => button.addEventListener("click", () => viewPlayer(button.dataset.profile)));
+}
+$("player-search-btn").addEventListener("click", () => loadPlayers($("player-search").value).catch((e) => showMessage(e.message,"err")));
+$("player-search").addEventListener("keydown", (e) => { if(e.key==="Enter") loadPlayers(e.target.value).catch((x)=>showMessage(x.message,"err")); });
+
+async function viewPlayer(id) {
+  const data = await api("player", "GET", null, "user_id=" + encodeURIComponent(id));
+  selectedPlayerId = id;
+  const p = data.profile || {};
+  const st = data.state || {};
+  $("player-details").innerHTML = "<p><b>"+escapeHtml(p.username || "Unknown player")+"</b></p><p class='subtle'>"+escapeHtml(id)+"</p><p>Coins: "+escapeHtml(st.coins ?? "—")+" · Lifetime: "+escapeHtml(st.lifetime_coins ?? "—")+" · Rebirths: "+escapeHtml(st.rebirths ?? "—")+"</p><p>Pets: "+(data.pets || []).length+" · Sanctions: "+(data.sanctions || []).length+"</p><div class='subtle'>All data is loaded from the server with the current admin session.</div>";
+  $("player-modal").classList.add("open");
+}
+$("close-player").addEventListener("click", () => $("player-modal").classList.remove("open"));
+$("use-player").addEventListener("click", () => {
+  $("mod-target").value = selectedPlayerId;
+  $("player-modal").classList.remove("open");
+  document.querySelector("[data-view='moderation']").click();
+});
+
+$("mod-submit").addEventListener("click", async () => {
+  const target = $("mod-target").value.trim();
+  const action = $("mod-action").value;
+  const reason = $("mod-reason").value.trim();
+  const durationText = $("mod-duration").value.trim();
+  const duration = durationText ? Number(durationText) : null;
+  if (!target || !reason) return showMessage("Enter a target player ID and a reason.", "warn");
+  if (action === "temp_ban" && (!Number.isInteger(duration) || duration < 60 || duration > 2592000)) return showMessage("Temporary ban duration must be from 60 seconds to 30 days.", "warn");
+  if (!window.confirm("Submit " + action + " for player " + target + "? This creates an audit record.")) return;
+  try {
+    const result = await api("moderate","POST",{target_user_id:target,action,reason,duration_seconds:duration});
+    showMessage("Action recorded. Live session enforcement still requires the game host to consume sanctions. ID: "+(result.action_id || "saved"),"ok");
+    await loadAudit();
+  } catch (error) { showMessage(error.message,"err"); }
+});
+
+async function loadReports() {
+  const status = $("report-status").value;
+  const data = await api("reports","GET",null,"status="+encodeURIComponent(status)+"&limit=75");
+  const reports = data.reports || [];
+  $("reports-list").innerHTML = reports.length ? reports.map((r) => "<article class='card'><div class='row-item'><b>"+escapeHtml(r.category)+"</b><span class='tag'>"+escapeHtml(r.status)+"</span></div><p>"+escapeHtml(r.description)+"</p><div class='subtle'>Report "+escapeHtml(r.id)+" · Target "+escapeHtml(r.target_user_id)+" · "+escapeHtml(dateText(r.created_at))+"</div><label class='field-label'>Resolution note</label><input class='field report-note' data-report='"+escapeHtml(r.id)+"' maxlength='1000' value='"+escapeHtml(r.resolution_note || "")+"' placeholder='Add a note'><div class='actions'><button class='btn' data-report-status='reviewing' data-id='"+escapeHtml(r.id)+"'>Mark reviewing</button><button class='btn primary' data-report-status='resolved' data-id='"+escapeHtml(r.id)+"'>Resolve</button><button class='btn danger' data-report-status='dismissed' data-id='"+escapeHtml(r.id)+"'>Dismiss</button></div></article>").join("") : "<div class='empty'>No reports in this status.</div>";
+  document.querySelectorAll("[data-report-status]").forEach((button) => button.addEventListener("click", async () => {
+    const input = document.querySelector("[data-report='"+button.dataset.id+"']");
+    try {
+      await api("report_status","POST",{report_id:button.dataset.id,status:button.dataset.reportStatus,note:input ? input.value : ""});
+      showMessage("Report updated and logged.","ok"); await loadReports();
+    } catch (e) { showMessage(e.message,"err"); }
+  }));
+}
+$("reports-load").addEventListener("click", () => loadReports().catch((e)=>showMessage(e.message,"err")));
+$("report-status").addEventListener("change", () => loadReports().catch((e)=>showMessage(e.message,"err")));
+
+async function loadAnnouncements() {
+  const data = await api("announcements");
+  const items = data.announcements || [];
+  $("announcements-list").innerHTML = items.length ? items.map((x)=>"<article class='card'><div class='row-item'><b>"+escapeHtml(x.title)+"</b><span class='tag "+(x.published?"green":"gold")+"'>"+(x.published?"Published":"Draft")+"</span></div><p>"+escapeHtml(x.body)+"</p><div class='subtle'>"+escapeHtml(x.audience)+" · "+escapeHtml(dateText(x.created_at))+"</div></article>").join("") : "<div class='empty'>No announcements yet.</div>";
+}
+$("announce-submit").addEventListener("click", async () => {
+  const title=$("announce-title").value.trim(), body=$("announce-body").value.trim();
+  if(title.length<3 || !body) return showMessage("Enter an announcement title and message.","warn");
+  try {
+    await api("announcement","POST",{title,body,audience:$("announce-audience").value,published:$("announce-published").value==="true"});
+    $("announce-title").value="";$("announce-body").value="";
+    showMessage("Announcement saved.","ok");await loadAnnouncements();
+  } catch(e) { showMessage(e.message,"err"); }
+});
+$("announcements-load").addEventListener("click",()=>loadAnnouncements().catch((e)=>showMessage(e.message,"err")));
+
+async function loadServer() {
+  const [serverData, settingsData] = await Promise.all([api("server"), api("settings")]);
+  const servers=serverData.servers||[], settings=settingsData.settings||[];
+  $("server-count").textContent=servers.length;
+  const maintenance=settings.find(x=>x.setting_key==="maintenance_mode");
+  const message=settings.find(x=>x.setting_key==="server_message");
+  const isMaintenance=maintenance && maintenance.setting_value===true;
+  $("maintenance-state").textContent=isMaintenance?"ON":"OFF";
+  $("maintenance-toggle").value=String(!!isMaintenance);
+  $("server-message").value=message && typeof message.setting_value==="string"?message.setting_value:"";
+  $("heartbeat-list").innerHTML=servers.length?servers.map(s=>"<article class='card'><div class='row-item'><b>"+escapeHtml(s.server_id)+"</b><span class='tag "+(s.status==="online"?"green":"gold")+"'>"+escapeHtml(s.status)+"</span></div><div class='subtle'>Players "+escapeHtml(s.players_online)+" · Rooms "+escapeHtml(s.rooms_active)+" · CPU "+escapeHtml(s.cpu_percent ?? "—")+"% · Memory "+escapeHtml(s.memory_bytes ?? "—")+" · Ping "+escapeHtml(s.latency_ms ?? "—")+"ms</div><div class='subtle'>"+escapeHtml(dateText(s.updated_at))+"</div></article>").join(""):"<div class='empty'>No game server heartbeat received. A dedicated game host must publish health metrics.</div>";
+}
+$("server-refresh").addEventListener("click",()=>loadServer().catch((e)=>showMessage(e.message,"err")));
+$("settings-save").addEventListener("click",async()=>{
+ try {
+   await api("setting","POST",{setting_key:"maintenance_mode",setting_value:$("maintenance-toggle").value==="true"});
+   await api("setting","POST",{setting_key:"server_message",setting_value:$("server-message").value});
+   showMessage("Server settings saved.","ok");await loadServer();
+ } catch(e){showMessage(e.message,"err");}
+});
+
+async function loadAudit() {
+  const data=await api("audit","GET",null,"limit=75");
+  const items=data.entries||[];
+  $("audit-body").innerHTML=items.length?items.map(x=>"<tr><td>"+escapeHtml(dateText(x.created_at))+"</td><td>"+escapeHtml(x.actor_user_id)+"</td><td>"+escapeHtml(x.action)+"</td><td>"+escapeHtml(x.target_user_id || "—")+"</td><td>"+escapeHtml(JSON.stringify(x.details || {}))+"</td></tr>").join(""):"<tr><td colspan='5'>No audit events.</td></tr>";
+}
+$("audit-refresh").addEventListener("click",()=>loadAudit().catch((e)=>showMessage(e.message,"err")));
+</script>
+</body></html>
