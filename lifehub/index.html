@@ -424,7 +424,7 @@ async function familySignUp(){
   const email=document.getElementById("familySignupEmail").value.trim().toLowerCase();
   const password=document.getElementById("familySignupPassword").value;
   if(name.length<2||password.length<8){toast("Use a display name and a password with at least 8 characters.");return;}
-  const {data,error}=await familyClient.auth.signUp({email,password,options:{data:{display_name:name}}});
+  const {data,error}=await familyClient.auth.signUp({email,password,options:{data:{display_name:name},emailRedirectTo:"app.lifehub.mobile://auth/callback"}});
   if(error){toast(familyAuthErrorMessage(error));return;}
   if(data.session){familyPendingEmail="";await familyRefresh(false);toast("LifeHub account created");return;}
   familyPendingEmail=email;familyPendingName=name;render();toast("Account request received. Send or enter the email verification code below.");
