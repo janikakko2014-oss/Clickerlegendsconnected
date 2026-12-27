@@ -306,6 +306,7 @@ func _on_coin_body_entered(body: Node3D, area: Area3D) -> void:
 
 func _build_hud() -> void:
 	hud = CanvasLayer.new()
+	hud.name = "HUD"
 	add_child(hud)
 	var top := HBoxContainer.new()
 	top.position = Vector2(18, 14)
@@ -323,6 +324,16 @@ func _build_hud() -> void:
 	level_label.offset_top = 18
 	level_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	hud.add_child(level_label)
+	var world_label := _make_label("EMERALD ISLE", 15)
+	world_label.name = "WorldName"
+	world_label.anchor_left = 0.5
+	world_label.anchor_right = 0.5
+	world_label.offset_left = -120
+	world_label.offset_right = 120
+	world_label.offset_top = 30
+	world_label.offset_bottom = 52
+	world_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	hud.add_child(world_label)
 	var title := _make_label("✦ CLICKER LEGENDS 3D ✦", 22)
 	title.anchor_left = 0.5
 	title.anchor_right = 0.5
@@ -336,7 +347,7 @@ func _build_hud() -> void:
 	message_label.anchor_right = 0.5
 	message_label.offset_left = -160
 	message_label.offset_right = 160
-	message_label.offset_top = 70
+	message_label.offset_top = 140
 	message_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	hud.add_child(message_label)
 	joystick = JOYSTICK_SCRIPT.new()
@@ -677,6 +688,7 @@ func _save_game() -> void:
 	cfg.set_value("game", "bonus_claimed", bonus_claimed)
 	cfg.set_value("game", "quest_progress", quest_progress)
 	cfg.set_value("audio", "music_enabled", music_enabled)
+	cfg.set_value("audio", "sfx_enabled", sfx_enabled)
 	cfg.save("user://clicker_legends_save.cfg")
 
 func _load_game() -> void:
@@ -696,6 +708,7 @@ func _load_game() -> void:
 	bonus_claimed = bool(cfg.get_value("game", "bonus_claimed", false))
 	quest_progress = clampi(int(cfg.get_value("game", "quest_progress", 0)), 0, quest_target - 1)
 	music_enabled = bool(cfg.get_value("audio", "music_enabled", true))
+	sfx_enabled = bool(cfg.get_value("audio", "sfx_enabled", true))
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST or what == NOTIFICATION_APPLICATION_PAUSED:
