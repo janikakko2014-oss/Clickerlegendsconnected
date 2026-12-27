@@ -391,7 +391,8 @@ async function familySendMessage(form){
   toast("Message sent");await familyRefresh(true);
 }
 function familyCommandConsole(){
-  return '<section class="card"><div class="head"><div><h2>⌘ Admin command console</h2><div class="sub">Run family-management commands as the signed-in admin.</div></div><span class="family-status">Console</span></div><div id="familyCommandOutput" role="log" aria-live="polite" style="min-height:86px;max-height:210px;overflow:auto;padding:12px;border-radius:14px;background:var(--surface2);font:12px/1.6 ui-monospace,monospace;white-space:pre-wrap"><span style="color:var(--muted)">Type /help to see commands.</span></div><form id="familyCommandForm" class="family-form" style="margin-top:12px"><input class="input" id="familyCommandInput" maxlength="1200" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="/announce Family dinner at 18:00" aria-label="Admin command" required><button class="primary full" type="submit">Run command</button></form><p class="family-note">Commands send real messages to family accounts. Check the recipient and text before running them.</p></section>';
+  const output=familyCommandHistory.length?familyCommandHistory.map(esc).join("<br>"):'<span style="color:var(--muted)">Type /help to see commands.</span>';
+  return '<section class="card"><div class="head"><div><h2>⌘ Admin command console</h2><div class="sub">Run family-management commands as the signed-in admin.</div></div><span class="family-status">Console</span></div><div id="familyCommandOutput" role="log" aria-live="polite" style="min-height:86px;max-height:210px;overflow:auto;padding:12px;border-radius:14px;background:var(--surface2);font:12px/1.6 ui-monospace,monospace;white-space:pre-wrap">'+output+'</div><form id="familyCommandForm" class="family-form" style="margin-top:12px"><input class="input" id="familyCommandInput" maxlength="1200" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="/announce Family dinner at 18:00" aria-label="Admin command" required><button class="primary full" type="submit">Run command</button></form><p class="family-note">Commands send real messages to family accounts. Check the recipient and text before running them.</p></section>';
 }
 function familyCommandPrint(line){
   familyCommandHistory.push(String(line));
@@ -413,7 +414,7 @@ async function familyRunCommand(form){
   if(command==="help"){
     familyCommandPrint("Available commands:");
     familyCommandPrint("/announce <message> — send to every other family member");
-    familyCommandPrint("/notify <exact member name> <message> — send privately");
+    familyCommandPrint('/notify "<member name>" <message> — send privately');
     familyCommandPrint("/users — list family members");
     familyCommandPrint("/requests — list unread requests sent to you");
     familyCommandPrint("/approve <message id> — approve a request sent to you");
@@ -447,9 +448,9 @@ async function familyRunCommand(form){
     await familyRefresh(true);return;
   }
   if(command==="notify"){
-    const firstSpace=arg.indexOf(" ");
-    if(firstSpace<1||!arg.slice(firstSpace+1).trim()){familyCommandPrint("Usage: /notify <exact member name> <message>");return;}
-    const targetName=arg.slice(0,firstSpace).trim().toLowerCase(),message=arg.slice(firstSpace+1).trim();
+    const quoted=arg.match(/^"([^"]+)"\\s+([\\s\\S]+)$/),firstSpace=arg.indexOf(" ");
+    if(!quoted&&(firstSpace<1||!arg.slice(firstSpace+1).trim())){familyCommandPrint('Usage: /notify "<member name>" <message>');return;}
+    const targetName=(quoted?quoted[1]:arg.slice(0,firstSpace)).trim().toLowerCase(),message=(quoted?quoted[2]:arg.slice(firstSpace+1)).trim();
     const matches=familyProfiles.filter(p=>p.id!==familyUser.id&&p.display_name.toLowerCase()===targetName);
     if(matches.length!==1){familyCommandPrint(matches.length?"More than one member has that name. Use a unique display name.":"Member not found. Use /users.");return;}
     const target=matches[0];
