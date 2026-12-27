@@ -38,7 +38,7 @@ jobs:
           import re
           from pathlib import Path
           html = Path("lifehub/index.html").read_text(encoding="utf-8")
-          scripts = re.findall(r'<script\\b[^>]*>([\\s\\S]*?)</script\\s*>', html, flags=re.IGNORECASE)
+          scripts = re.findall(r'<script\b[^>]*>([\s\S]*?)</script\s*>', html, flags=re.IGNORECASE)
           inline = [script for script in scripts if script.strip()]
           assert inline, "No inline JavaScript found in LifeHub HTML"
           for index, script in enumerate(inline):
