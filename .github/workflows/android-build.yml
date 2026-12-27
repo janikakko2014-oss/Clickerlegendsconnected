@@ -6,6 +6,7 @@ name: Clicker Legends 3D APK
     branches:
       - main
       - feature/complete-game-expansion
+      - fix/android-movement-collision-fullscreen
 
 permissions:
   contents: read
