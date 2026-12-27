@@ -34,7 +34,7 @@ class MainActivity : Activity() {
             settings.apply {
                 javaScriptEnabled = true
                 domStorageEnabled = true
-                geolocationEnabled = true
+                setGeolocationEnabled(true)
                 loadsImagesAutomatically = true
                 allowFileAccess = true
                 allowContentAccess = false
