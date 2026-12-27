@@ -391,4 +391,48 @@ render();loadGoogleSymbols();if(data.focus.end>Date.now())timer=setInterval(time
 window.LifeHubApp={back:()=>{if(!sheet.hidden){closeSheet();return true}if(view!=="home"){go("home");return true}return false}};
 })();
 </script>
+
+<style>
+#lh-device-launch{position:fixed;right:16px;bottom:calc(88px + env(safe-area-inset-bottom));z-index:18;border:0;border-radius:18px;padding:12px 15px;background:#243b78;color:#fff;font:800 12px Inter,system-ui;box-shadow:0 8px 24px #172b5740}
+#lh-device-panel{position:fixed;inset:auto 12px calc(80px + env(safe-area-inset-bottom));z-index:19;margin:auto;width:min(440px,calc(100vw - 24px));padding:18px;border:1px solid var(--line);border-radius:24px;background:var(--surface);color:var(--ink);box-shadow:0 18px 55px #10172b40;display:none}
+#lh-device-panel.open{display:block;animation:sheetIn .2s both}
+#lh-device-panel h3{margin:0 0 5px;font-size:17px}
+#lh-device-panel p{margin:0 0 12px;color:var(--muted);font-size:11px;line-height:1.45}
+.lh-device-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.lh-device-action{border:1px solid var(--line);border-radius:15px;background:var(--surface2);color:var(--ink);padding:13px 10px;text-align:left;font:750 11px Inter,system-ui;min-height:54px}
+.lh-device-action span{display:block;color:var(--muted);font-size:10px;font-weight:500;margin-top:4px}
+#lh-device-steps{font-size:24px;font-weight:900;letter-spacing:-.05em;color:var(--blue)}
+#lh-device-close{float:right;border:0;background:var(--surface2);border-radius:12px;padding:7px 10px;color:var(--ink)}
+</style>
+<button id="lh-device-launch" type="button" aria-expanded="false">Device tools</button>
+<section id="lh-device-panel" aria-label="Android device tools">
+  <button id="lh-device-close" type="button">Close</button>
+  <h3>Android tools</h3>
+  <p>Native LifeHub shortcuts. Android will show its own permission and system panels when needed.</p>
+  <div style="padding:10px 0 14px"><div id="lh-device-steps">—</div><small style="color:var(--muted)">steps today · sensor availability varies</small></div>
+  <div class="lh-device-grid">
+    <button class="lh-device-action" data-lh="steps">Enable step counter<span>Activity permission required</span></button>
+    <button class="lh-device-action" data-lh="wifi">Wi-Fi & internet<span>Android connectivity panel</span></button>
+    <button class="lh-device-action" data-lh="bluetooth">Bluetooth<span>Android Bluetooth settings</span></button>
+    <button class="lh-device-action" data-lh="notifications">Notifications<span>Allow LifeHub alerts</span></button>
+    <button class="lh-device-action" data-lh="appsettings">App permissions<span>Android app settings</span></button>
+    <button class="lh-device-action" data-lh="notifysettings">Notification settings<span>Manage channels and alerts</span></button>
+  </div>
+</section>
+<script>
+(()=> {
+ const launch=document.getElementById('lh-device-launch'), panel=document.getElementById('lh-device-panel');
+ const close=document.getElementById('lh-device-close'), steps=document.getElementById('lh-device-steps');
+ if(!launch||!panel)return;
+ const native=window.LifeHubNative;
+ const isAndroid=!!native;
+ launch.hidden=!isAndroid;
+ launch.addEventListener('click',()=>{panel.classList.toggle('open');launch.setAttribute('aria-expanded',panel.classList.contains('open')?'true':'false');if(panel.classList.contains('open')&&native){try{steps.textContent=Number(native.getDailySteps()).toLocaleString()}catch(_){steps.textContent='Unavailable'}}});
+ close.addEventListener('click',()=>{panel.classList.remove('open');launch.setAttribute('aria-expanded','false')});
+ panel.addEventListener('click',e=>{const b=e.target.closest('[data-lh]');if(!b||!native)return;switch(b.dataset.lh){case 'steps':native.requestStepCounter();break;case 'wifi':native.openWifiPanel();break;case 'bluetooth':native.openBluetoothSettings();break;case 'notifications':native.requestNotifications();break;case 'appsettings':native.openAppSettings();break;case 'notifysettings':native.openNotificationSettings();break;}});
+ window.lifeHubStepsUpdated=value=>{steps.textContent=Number(value||0).toLocaleString()};
+ if(native){try{steps.textContent=Number(native.getDailySteps()).toLocaleString()}catch(_){}}
+})();
+</script>
+
 </body></html>
