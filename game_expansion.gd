@@ -38,7 +38,10 @@ func setup(game_node: Node3D) -> void:
 	_load_state()
 	_create_interface()
 	_apply_world()
-	_update_status()
+
+func _update_status() -> void:
+	if status_label:
+		status_label.text = "%s  •  x%.2f COINS" % [WORLD_NAMES[world_index], get_coin_multiplier()]
 
 func _process(delta: float) -> void:
 	if game == null:
@@ -95,16 +98,16 @@ func _create_interface() -> void:
 	toolbar.offset_top = 55
 	toolbar.offset_bottom = 101
 	toolbar.alignment = BoxContainer.ALIGNMENT_CENTER
-	toolbar.add_theme_constant_override("separation", 6)
+	toolbar.add_theme_constant_override("separation", 4)
 	layer.add_child(toolbar)
 
 	var tabs := [
-		["PETS", "pets"], ["WORLDS", "worlds"], ["QUESTS", "quests"], ["BAG", "inventory"],
+		["SHOP", "shop"], ["PETS", "pets"], ["WORLDS", "worlds"], ["QUESTS", "quests"], ["BAG", "inventory"],
 		["REBIRTH", "rebirth"], ["SOCIAL", "social"], ["ADMIN", "admin"], ["SETTINGS", "settings"]
 	]
 	for tab in tabs:
-		var button := _make_button(tab[0], 14)
-		button.custom_minimum_size = Vector2(88, 42)
+		var button := _make_button(tab[0], 13)
+		button.custom_minimum_size = Vector2(80, 42)
 		button.pressed.connect(_open_panel.bind(tab[1]))
 		toolbar.add_child(button)
 
@@ -222,6 +225,8 @@ func _open_panel(name: String) -> void:
 	panel_title.text = _panel_heading(name)
 	_clear_body()
 	match name:
+		"shop":
+			_build_shop_extra()
 		"pets":
 			_build_pets()
 		"worlds":
@@ -243,6 +248,7 @@ func _open_panel(name: String) -> void:
 
 func _panel_heading(name: String) -> String:
 	match name:
+		"shop": return "UPGRADE SHOP"
 		"pets": return "PET LAB"
 		"worlds": return "WORLD SELECT"
 		"quests": return "QUEST BOARD"
@@ -440,11 +446,14 @@ func _build_inventory() -> void:
 	_add_text("YOUR EQUIPPED LOADOUT", 20)
 	var selected := int(game.get("selected_skin")) if game else 0
 	var skins: Array = game.get("owned_skins") if game else []
-	var skin_names: Array = game.get("SKIN_NAMES") if game else []
-	if skin_names.is_empty():
-		skin_names = ["Blue Starter", "Flame", "Galaxy", "Neon", "Golden", "Bubblegum"]
+	var skin_names := ["Blue Starter", "Flame", "Galaxy", "Neon", "Golden", "Bubblegum"]
+	selected = clampi(selected, 0, skin_names.size() - 1)
 	_add_text("SKIN: %s" % str(skin_names[selected]), 17)
-	_add_text("OWNED SKINS: %d / %d" % [skins.filter(func(item): return bool(item)).size(), skins.size()], 15)
+	var owned_count := 0
+	for skin in skins:
+		if bool(skin):
+			owned_count += 1
+	_add_text("OWNED SKINS: %d / %d" % [owned_count, skins.size()], 15)
 	_add_text("ACTIVE PET: %s" % _equipped_pet_name(), 17)
 	_add_text("PET COLLECTION: %d" % pets.size(), 17)
 	_add_text("EGGS IN BAG: %d" % eggs, 17)
