@@ -105,6 +105,51 @@ body.dark .weather-now{background:linear-gradient(135deg,#263858,#1d2b45);color:
 .forecast-row{display:flex;gap:8px;overflow:auto;padding:3px 0 7px}.forecast-item{min-width:72px;text-align:center;padding:11px 8px;border-radius:14px;background:var(--surface2)}.forecast-item b{display:block;font-size:13px;margin:6px 0}.forecast-item span{font-size:9px;color:var(--muted)}
 .place{display:flex;align-items:center;gap:11px;padding:12px 0;border-top:1px solid var(--line)}.place:first-child{border-top:0}.place-icon{width:39px;height:39px;border-radius:13px;background:var(--blueSoft);color:var(--blue);display:grid;place-items:center;flex:0 0 39px}.place-info{flex:1;min-width:0}.place-info b{display:block;font-size:12px;overflow-wrap:anywhere}.place-info span{display:block;font-size:10px;color:var(--muted);margin-top:4px}.place a{font-size:10px;color:var(--blue);font-weight:850;text-decoration:none}
 @media(max-width:380px){.explore-map{height:250px}.weather-grid{grid-template-columns:repeat(2,1fr)}}
+
+/* LifeHub — full Liquid Glass surface pass (Android WebView-safe fallbacks) */
+:root{--lh-glass-blur:22px;--lh-motion:320ms}
+html,body{background:
+ radial-gradient(ellipse at 12% 8%,rgba(112,145,255,.19),transparent 42%),
+ radial-gradient(ellipse at 88% 30%,rgba(90,210,190,.13),transparent 38%),
+ linear-gradient(145deg,#eef2ff 0%,#f7f8fc 48%,#eaf0fb 100%)!important;background-attachment:fixed!important}
+body.dark{background:
+ radial-gradient(ellipse at 12% 8%,rgba(83,111,225,.24),transparent 42%),
+ radial-gradient(ellipse at 88% 30%,rgba(43,166,151,.15),transparent 38%),
+ linear-gradient(145deg,#0d1324 0%,#141b2d 50%,#101827 100%)!important}
+.card,.stat,.task,.habit-card,.line,.sheet,.settings-section,.nav,.sheet-action,.iconbtn,.chip,.input,.textarea,.secondary,.habit-toggle,.toast,.hero-btn{
+ -webkit-backdrop-filter:blur(var(--lh-glass-blur)) saturate(1.65)!important;
+ backdrop-filter:blur(var(--lh-glass-blur)) saturate(1.65)!important;
+ border:1px solid rgba(255,255,255,.68)!important;
+ box-shadow:0 10px 32px rgba(34,54,104,.10),inset 0 1px 0 rgba(255,255,255,.82),inset 0 -1px 0 rgba(255,255,255,.20)!important;
+}
+.card,.stat,.task,.habit-card,.settings-section{background:rgba(255,255,255,.57)!important;border-radius:24px}
+.line{background:rgba(255,255,255,.25)!important;border-color:rgba(255,255,255,.48)!important}
+.nav{background:rgba(247,249,255,.64)!important;border:1px solid rgba(255,255,255,.78)!important;border-radius:25px 25px 0 0!important;box-shadow:0 -8px 34px rgba(39,57,104,.10),inset 0 1px 0 rgba(255,255,255,.95)!important}
+.nav button.active{background:rgba(92,119,239,.16)!important;border:1px solid rgba(255,255,255,.72)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 4px 14px rgba(65,99,235,.10)}
+.sheet-bg{background:rgba(12,20,42,.22)!important;-webkit-backdrop-filter:blur(12px)!important;backdrop-filter:blur(12px)!important}
+.sheet{background:rgba(248,250,255,.76)!important;border:1px solid rgba(255,255,255,.9)!important;border-radius:30px!important;box-shadow:0 24px 80px rgba(13,25,55,.24),inset 0 1px 0 white!important}
+.hero{background:linear-gradient(130deg,rgba(74,103,222,.78),rgba(108,135,239,.60) 58%,rgba(150,169,255,.48))!important;border:1px solid rgba(255,255,255,.55)!important;-webkit-backdrop-filter:blur(24px) saturate(1.7)!important;backdrop-filter:blur(24px) saturate(1.7)!important;box-shadow:0 18px 48px rgba(54,80,170,.20),inset 0 1px 0 rgba(255,255,255,.65)!important}
+.primary,.hero-btn{background:linear-gradient(135deg,rgba(255,255,255,.30),rgba(255,255,255,.12))!important;border:1px solid rgba(255,255,255,.60)!important}
+.iconbtn,.chip,.secondary,.sheet-action,.input,.textarea{background:rgba(255,255,255,.48)!important}
+.settings-section{background:rgba(255,255,255,.52)!important}
+body.dark .card,body.dark .stat,body.dark .task,body.dark .habit-card,body.dark .settings-section{background:rgba(30,40,64,.58)!important;border-color:rgba(190,205,255,.16)!important;box-shadow:0 12px 34px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.12)!important}
+body.dark .nav{background:rgba(18,26,45,.72)!important;border-color:rgba(190,205,255,.18)!important}
+body.dark .sheet{background:rgba(24,33,54,.84)!important;border-color:rgba(190,205,255,.20)!important}
+body.dark .iconbtn,body.dark .chip,body.dark .secondary,body.dark .sheet-action{background:rgba(48,61,91,.58)!important;border-color:rgba(190,205,255,.18)!important}
+.card,.stat,.task,.habit-card,.nav,.sheet,.settings-section,.hero{transition:transform var(--lh-motion),box-shadow var(--lh-motion),background var(--lh-motion)!important}
+.card:active,.stat:active,.task:active,.habit-card:active{transform:translateY(-1px) scale(.995)}
+@supports not ((backdrop-filter:blur(1px))){.card,.stat,.task,.habit-card,.nav,.sheet,.settings-section{background:rgba(255,255,255,.88)!important}}
+@media(prefers-reduced-motion:reduce){.card,.stat,.task,.habit-card,.nav,.sheet,.settings-section,.hero{transition:none!important}}
+
+
+/* Android WebView stability: keep glass on the shell, not every repeated card. */
+@media (max-width: 700px) {
+  .nav,.sheet { -webkit-backdrop-filter: blur(8px) saturate(1.1); backdrop-filter: blur(8px) saturate(1.1); }
+  .card,.stat,.settings-section,.input,.textarea,.chip,.secondary,.habit-toggle {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+}
 </style>
 </head>
 <body>
@@ -153,9 +198,10 @@ function ic(n,s=20){return '<svg width="'+s+'" height="'+s+'" viewBox="0 0 24 24
 function id(){return crypto.randomUUID?crypto.randomUUID():"lh"+Date.now()+Math.random().toString(36).slice(2)}
 function day(){let d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
 function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-const fresh=()=>({tasks:[],habits:[{id:id(),name:"Drink some water",dates:[]},{id:id(),name:"Read or learn",dates:[]},{id:id(),name:"Get some fresh air",dates:[]}],notes:[],activeNote:null,sessions:0,focus:{mode:"focus",left:1500,end:0},theme:"light"});
+const fresh=()=>({tasks:[],habits:[{id:id(),name:"Drink some water",dates:[]},{id:id(),name:"Read or learn",dates:[]},{id:id(),name:"Get some fresh air",dates:[]}],notes:[],activeNote:null,sessions:0,focus:{mode:"focus",left:1500,end:0},theme:"light",appearance:{glass:72,blur:18,motion:100,reduceMotion:false}});
 function load(){let d=fresh();try{let raw=localStorage.getItem(KEY);if(raw){let x=JSON.parse(raw);return {...d,...x,focus:{...d.focus,...x.focus},tasks:Array.isArray(x.tasks)?x.tasks:[],habits:Array.isArray(x.habits)?x.habits:d.habits,notes:Array.isArray(x.notes)?x.notes:[]}}let old=JSON.parse(localStorage.getItem("lifehub-data")||"null");if(old){d.tasks=(old.tasks||[]).map(t=>({id:id(),text:String(t.text||""),done:!!t.done,created:day(),doneAt:t.done?day():""}));d.habits=(old.habits||d.habits).map(h=>({id:id(),name:String(h.name||"Habit"),dates:h.done&&old.habitDate===day()?[day()]:[]}));if(old.notes)d.notes=[{id:id(),title:"My notes",text:String(old.notes)}];d.activeNote=d.notes[0]?.id||null;d.sessions=Number(old.focus)||0;d.theme=old.theme==="dark"?"dark":"light"}}catch(e){}return d}
 let data=load(),view="home",filter="all",timer=null,toastTimer=null,noteTimer=null;
+data.appearance={glass:72,blur:18,motion:100,reduceMotion:false,...(data.appearance||{})};
 const main=document.getElementById("screen"),sheet=document.getElementById("sheetBg"),sheetContent=document.getElementById("sheetContent");
 function save(){try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){toast("Device storage is full")}}
 function toast(t){let x=document.getElementById("toast");x.textContent=t;x.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>x.classList.remove("show"),2100)}
@@ -198,31 +244,55 @@ const familyClient = window.supabase && window.supabase.createClient
   ? window.supabase.createClient(LIFEHUB_SUPABASE_URL, LIFEHUB_SUPABASE_KEY, {auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}})
   : null;
 let familyUser=null,familyProfile=null,familyAdmin=false,familyProfiles=[],familyMessages=[],familyUnreadCount=0;
+let familyMembership=null,familyInvites=[],familyLastInviteCode="",familyName="My Family";
 let familyChannel=null,familyChannelUser=null,familyAuthBound=false,familyRefreshing=false;
+let familyPendingEmail="",familyPendingName="";
+let familyCommandHistory=[];
 
 function family(){
-  const hero='<section class="family-hero"><div style="font-size:10px;font-weight:900;letter-spacing:.14em;color:#dce5ff">LIFEHUB FAMILY</div><h2>One place to reach each other.</h2><p>Send a request or an announcement. Members who join LifeHub can receive it in their inbox.</p></section>';
+  const hero='<section class="family-hero"><div style="font-size:10px;font-weight:900;letter-spacing:.14em;color:#dce5ff">LIFEHUB FAMILY</div><h2>One place to reach each other.</h2><p>Keep your family connected with requests, announcements and shared updates.</p></section>';
   if(!familyClient)return hero+'<section class="card"><div class="empty"><strong>Secure connection unavailable</strong><p>Check your internet connection and reopen this screen.</p></div></section>';
   if(!familyUser)return hero
-    +'<section class="card"><div class="head"><div><h2>'+ic("book")+' Sign in</h2><div class="sub">Use your LifeHub account.</div></div></div><form id="familyLoginForm" class="family-form"><input class="input" type="email" id="familyLoginEmail" placeholder="Email address" autocomplete="email" required><input class="input" type="password" id="familyLoginPassword" placeholder="Password" autocomplete="current-password" minlength="6" required><button class="primary full" type="submit">'+ic("arrow")+' Sign in</button></form></section>'
-    +'<section class="card"><div class="head"><div><h2>'+ic("plus")+' Create an account</h2><div class="sub">Mom can create her account on her phone.</div></div></div><form id="familySignupForm" class="family-form"><input class="input" id="familySignupName" maxlength="40" placeholder="Display name" autocomplete="name" required><input class="input" type="email" id="familySignupEmail" placeholder="Email address" autocomplete="email" required><input class="input" type="password" id="familySignupPassword" placeholder="Create a password (6+ characters)" minlength="6" autocomplete="new-password" required><button class="primary full" type="submit">'+ic("plus")+' Create account</button></form><p class="family-note">Confirm the email if Supabase asks, then return and sign in. Only people who sign into LifeHub appear in the member list.</p></section>';
+    +'<section class="card"><div class="head"><div><h2>'+ic("book")+' Sign in</h2><div class="sub">Use your LifeHub account.</div></div></div><form id="familyLoginForm" class="family-form"><input class="input" type="email" id="familyLoginEmail" placeholder="Email address" autocomplete="email" required><input class="input" type="password" id="familyLoginPassword" placeholder="Password" autocomplete="current-password" minlength="8" required><button class="primary full" type="submit">'+ic("arrow")+' Sign in</button></form></section>'
+    +'<section class="card"><div class="head"><div><h2>'+ic("plus")+' Create an account</h2><div class="sub">Each family member uses their own account.</div></div></div><form id="familySignupForm" class="family-form"><input class="input" id="familySignupName" maxlength="40" placeholder="Display name" autocomplete="name" required><input class="input" type="email" id="familySignupEmail" placeholder="Email address" autocomplete="email" required><input class="input" type="password" id="familySignupPassword" placeholder="Create a password (8+ characters)" minlength="8" autocomplete="new-password" required><button class="primary full" type="submit">'+ic("plus")+' Create account</button></form><p class="family-note">Verify the email with the one-time code to finish creating the account.</p></section>'
+    +familyVerificationCard();
+
+  if(!familyMembership){
+    return hero
+      +'<section class="card"><div class="head"><div><h2>'+ic("family")+' Join your family</h2><div class="sub">You are signed in, but this account has not joined a family yet.</div></div></div><form id="familyJoinForm" class="family-form"><label class="family-note" for="familyJoinCode">16-CHARACTER INVITE CODE</label><input class="input" id="familyJoinCode" maxlength="16" minlength="16" placeholder="Paste your family invite code" autocapitalize="characters" autocomplete="off" spellcheck="false" required><button class="primary full" type="submit">'+ic("check")+' Join family</button></form><p class="family-note">Ask the family owner or parent to create an invite and share its code. Each code works once and expires after 7 days.</p><button class="secondary full" data-action="family-signout">Sign out</button></section>';
+  }
 
   const incoming=familyMessages.filter(m=>m.recipient_id===familyUser.id);
   const sent=familyMessages.filter(m=>m.sender_id===familyUser.id);
   const others=familyProfiles.filter(p=>p.id!==familyUser.id);
-  const members=familyAdmin?(familyProfiles.length?familyProfiles.map(p=>'<div class="family-member"><div class="family-avatar">'+esc((p.display_name||"L").slice(0,1).toUpperCase())+'</div><div class="family-member-info"><b>'+esc(p.display_name)+'</b><small>Joined '+esc(familyDate(p.created_at))+'</small></div>'+(p.id===familyUser.id?'<span class="family-status">You</span>':'')+'</div>').join(""):'<div class="empty"><strong>No LifeHub members yet</strong><p>Ask Mom to install LifeHub and sign in once. Her account will appear here.</p></div>'):'<p class="family-note">The member directory is visible to the LifeHub admin account only.</p>';
+  const roleLabel=role=>role==="owner"?"Owner":role==="parent"?"Parent":"Member";
+  const members=familyProfiles.length?familyProfiles.map(p=>'<div class="family-member"><div class="family-avatar">'+esc((p.display_name||"L").slice(0,1).toUpperCase())+'</div><div class="family-member-info"><b>'+esc(p.display_name||"Family member")+'</b><small>'+roleLabel(p.role)+' · Joined '+esc(familyDate(p.created_at))+'</small></div>'+(p.id===familyUser.id?'<span class="family-status">You</span>':'')+'</div>').join(""):'<div class="empty"><strong>No family members yet</strong><p>Refresh the page to load your family.</p></div>';
   const options=others.map(p=>'<option value="'+esc(p.id)+'">'+esc(p.display_name)+'</option>').join("");
-  const adminPanel=familyAdmin
-    ?'<section class="card"><div class="head"><div><h2>'+ic("family")+' Admin panel</h2><div class="sub">'+familyProfiles.length+' LifeHub member'+(familyProfiles.length===1?'':'s')+'</div></div><span class="family-status">Admin</span></div>'+members+'</section>'
-     +'<section class="card"><div class="head"><div><h2>'+ic("book")+' Send a message</h2><div class="sub">Choose a member and send a request or announcement.</div></div></div>'
-     +(others.length?'<form id="familyMessageForm" class="family-form"><label class="family-note" for="familyRecipient">RECIPIENT</label><select class="input" id="familyRecipient" required>'+options+'</select><label class="family-note" for="familyKind">MESSAGE TYPE</label><select class="input" id="familyKind"><option value="request">Request — ask for something</option><option value="announcement">Announcement — share news</option></select><input class="input" id="familyTitle" maxlength="100" minlength="3" placeholder="Title (e.g. Can I have...?)" required><textarea class="input" id="familyBody" maxlength="1500" minlength="2" placeholder="Write your message..." required></textarea><button class="primary full" type="submit">'+ic("arrow")+' Send to selected member</button></form>':'<div class="empty"><strong>Waiting for another member</strong><p>Mom needs to install LifeHub, create an account and sign in before you can send her a message.</p></div>')
-     +'</section>'
+  const inviteRows=familyInvites.length?familyInvites.map(i=>'<div class="family-member"><div class="family-avatar">'+ic("mail",17)+'</div><div class="family-member-info"><b>'+(i.invited_email?esc(i.invited_email):'Invite link')+'</b><small>'+roleLabel(i.role)+' · Expires '+esc(familyDate(i.expires_at))+'</small></div><button class="secondary" data-action="family-revoke-invite" data-id="'+esc(i.invite_id)+'">Revoke</button></div>').join(""):'<p class="family-note">No active invites. Codes expire after 7 days.</p>';
+  const invitePanel=familyAdmin
+    ?'<section class="card"><div class="head"><div><h2>'+ic("plus")+' Invite family member</h2><div class="sub">Create a secure one-time invite code.</div></div><span class="family-status">Invite access</span></div><form id="familyInviteForm" class="family-form"><label class="family-note" for="familyInviteEmail">EMAIL RESTRICTION (OPTIONAL)</label><input class="input" id="familyInviteEmail" type="email" maxlength="320" placeholder="mom@example.com — optional"><label class="family-note" for="familyInviteRole">FAMILY ROLE</label><select class="input" id="familyInviteRole"><option value="parent">Parent — can manage family invites and announcements</option><option value="member">Member — can send requests to parents</option></select><button class="primary full" type="submit">'+ic("plus")+' Create invite code</button></form>'
+      +(familyLastInviteCode?'<div style="margin-top:14px;padding:14px;border:1px solid var(--line);border-radius:16px;background:var(--surface2)"><div class="family-note">NEW INVITE CODE · SHARE THIS WITH YOUR FAMILY</div><div style="font:900 20px/1.5 ui-monospace,monospace;letter-spacing:.12em;word-break:break-all">'+esc(familyLastInviteCode)+'</div><div class="family-actions"><button class="secondary" data-action="family-copy-invite">Copy code</button><button class="primary" data-action="family-share-invite">Share invite</button></div></div>':'')
+      +'<div style="margin-top:15px"><div class="family-note">ACTIVE INVITES</div>'+inviteRows+'</div><p class="family-note">LifeHub creates the code here; it does not automatically email it. Add an email restriction if the code should only work for that address, then use Share invite to send it.</p></section>'
     :'';
+
+  const adminMessagePanel=familyAdmin
+    ?'<section class="card"><div class="head"><div><h2>'+ic("book")+' Send a family message</h2><div class="sub">Send a request or announcement to a family member.</div></div></div>'
+      +(others.length?'<form id="familyMessageForm" class="family-form"><label class="family-note" for="familyRecipient">RECIPIENT</label><select class="input" id="familyRecipient" required>'+options+'</select><label class="family-note" for="familyKind">MESSAGE TYPE</label><select class="input" id="familyKind"><option value="announcement">Announcement — share news</option><option value="request">Request — ask for something</option></select><input class="input" id="familyTitle" maxlength="100" minlength="3" placeholder="Title" required><textarea class="input" id="familyBody" maxlength="1500" minlength="2" placeholder="Write your message..." required></textarea><button class="primary full" type="submit">'+ic("arrow")+' Send message</button></form>':'<div class="empty"><strong>Waiting for another member</strong><p>Create an invite and ask a family member to join.</p></div>')
+      +'</section>'
+    :'';
+  const parent=familyProfiles.find(p=>p.role==="owner"||p.role==="parent");
+  const memberRequestPanel=!familyAdmin&&parent
+    ?'<section class="card"><div class="head"><div><h2>'+ic("book")+' Send a request</h2><div class="sub">Your request will go to '+esc(parent.display_name||"your parent")+'.</div></div></div><form id="familyMessageForm" class="family-form"><input class="input" id="familyTitle" maxlength="100" minlength="3" placeholder="What do you need?" required><textarea class="input" id="familyBody" maxlength="1500" minlength="2" placeholder="Add a little detail..." required></textarea><button class="primary full" type="submit">'+ic("arrow")+' Send request</button></form></section>'
+    :'';
+
   return hero
-   +'<section class="card"><div class="head"><div><h2>'+ic("check")+' Account</h2><div class="sub">'+esc(familyProfile?.display_name||"LifeHub member")+' · '+(familyAdmin?'Admin access':'Member access')+'</div></div><button class="secondary" data-action="family-signout">Sign out</button></div><button class="secondary full" data-action="family-enable-alerts">'+ic("spark")+' Enable phone alerts</button><p class="family-note">Live alerts work while LifeHub is open and connected. Alerts when the app is fully closed need a separate push-notification service.</p></section>'
-   +adminPanel
-   +'<section class="card"><div class="head"><div><h2>'+ic("book")+' Inbox</h2><div class="sub">'+incoming.length+' received message'+(incoming.length===1?'':'s')+'</div></div></div>'+familyMessageList(incoming,true)+'</section>'
-   +(familyAdmin?'<section class="card"><div class="head"><div><h2>'+ic("arrow")+' Sent messages</h2><div class="sub">'+sent.length+' sent</div></div></div>'+familyMessageList(sent,false)+'</section>':'');
+    +'<section class="card"><div class="head"><div><h2>'+ic("family")+' '+esc(familyName)+'</h2><div class="sub">'+esc(familyProfile?.display_name||"LifeHub member")+' · '+roleLabel(familyMembership.role)+'</div></div><span class="family-status">'+(familyAdmin?'Parent access':'Member access')+'</span></div><div class="family-note">'+familyProfiles.length+' family member'+(familyProfiles.length===1?'':'s')+'</div>'+members+'<form id="familyProfileForm" class="family-form" style="margin-top:14px"><label class="family-note" for="familyDisplayName">YOUR DISPLAY NAME</label><input class="input" id="familyDisplayName" maxlength="40" minlength="2" value="'+esc(familyProfile?.display_name||"")+'" required><button class="secondary full" type="submit">Save profile</button></form><button class="secondary full" data-action="family-refresh">'+ic("refresh")+' Refresh family</button><button class="secondary full" data-action="family-enable-alerts">'+ic("spark")+' Enable phone alerts</button><p class="family-note">Live alerts work while LifeHub is open and connected. Alerts when the app is fully closed need a separate push-notification service.</p><button class="secondary full" data-action="family-signout">Sign out</button></section>'
+    +invitePanel
+    +adminMessagePanel
+    +memberRequestPanel
+    +(familyAdmin?familyCommandConsole():"")
+    +'<section class="card"><div class="head"><div><h2>'+ic("book")+' Inbox</h2><div class="sub">'+incoming.length+' received message'+(incoming.length===1?'':'s')+'</div></div></div>'+familyMessageList(incoming,true)+'</section>'
+    +(sent.length?'<section class="card"><div class="head"><div><h2>'+ic("arrow")+' Sent messages</h2><div class="sub">'+sent.length+' sent</div></div></div>'+familyMessageList(sent,false)+'</section>':'');
 }
 
 function familyDate(value){const d=new Date(value);return Number.isNaN(d.getTime())?"recently":d.toLocaleString();}
@@ -243,7 +313,7 @@ function familyBindAuth(){
   familyAuthBound=true;
   familyClient.auth.onAuthStateChange((event,session)=>{
     if(event==="SIGNED_OUT"){
-      familyUser=null;familyProfile=null;familyAdmin=false;familyProfiles=[];familyMessages=[];familyUnreadCount=0;
+      familyUser=null;familyProfile=null;familyAdmin=false;familyMembership=null;familyProfiles=[];familyInvites=[];familyLastInviteCode="";familyName="My Family";familyMessages=[];familyUnreadCount=0;
       if(familyChannel)familyClient.removeChannel(familyChannel);
       familyChannel=null;familyChannelUser=null;
       if(view==="family")render();else refreshFamilyNav();
@@ -260,7 +330,7 @@ async function familyInit(){
   const {data,error}=await familyClient.auth.getSession();
   if(error){toast("Could not check the LifeHub account");return;}
   if(data.session)await familyRefresh(true);
-  else{familyUser=null;familyProfile=null;familyAdmin=false;familyProfiles=[];familyMessages=[];familyUnreadCount=0;render();}
+  else{familyUser=null;familyProfile=null;familyAdmin=false;familyMembership=null;familyProfiles=[];familyInvites=[];familyLastInviteCode="";familyName="My Family";familyMessages=[];familyUnreadCount=0;render();}
 }
 async function familyRefresh(quiet){
   if(!familyClient||familyRefreshing)return;
@@ -268,7 +338,7 @@ async function familyRefresh(quiet){
   try{
     const {data,error}=await familyClient.auth.getUser();
     if(error||!data.user){
-      familyUser=null;familyProfile=null;familyAdmin=false;familyProfiles=[];familyMessages=[];familyUnreadCount=0;
+      familyUser=null;familyProfile=null;familyAdmin=false;familyMembership=null;familyProfiles=[];familyInvites=[];familyLastInviteCode="";familyName="My Family";familyMessages=[];familyUnreadCount=0;
       if(view==="family")render();else refreshFamilyNav();
       return;
     }
@@ -281,12 +351,30 @@ async function familyRefresh(quiet){
     familyProfile=profile;
     const {data:adminRow,error:adminError}=await familyClient.from("lifehub_admins").select("user_id").eq("user_id",familyUser.id).maybeSingle();
     if(adminError)throw adminError;
-    familyAdmin=!!adminRow;
-    if(familyAdmin){
-      const {data:profiles,error:profilesError}=await familyClient.from("lifehub_profiles").select("id,display_name,created_at").order("created_at",{ascending:true}).limit(100);
-      if(profilesError)throw profilesError;
-      familyProfiles=profiles||[];
-    }else familyProfiles=[];
+    const {data:membership,error:membershipError}=await familyClient.from("lifehub_family_members").select("family_id,user_id,role,joined_at").eq("user_id",familyUser.id).maybeSingle();
+    if(membershipError)throw membershipError;
+    familyMembership=membership||null;
+    familyName="My Family";
+    if(familyMembership){
+      const {data:familyRow,error:familyError}=await familyClient.from("lifehub_families").select("name").eq("id",familyMembership.family_id).maybeSingle();
+      if(familyError)throw familyError;
+      familyName=familyRow?.name||familyName;
+    }
+    familyAdmin=!!adminRow||["owner","parent"].includes(familyMembership?.role||"");
+    familyProfiles=[];
+    familyInvites=[];
+    if(familyMembership){
+      const {data:members,error:membersError}=await familyClient.from("lifehub_family_members")
+        .select("user_id,role,joined_at,profile:lifehub_profiles(id,display_name,created_at)")
+        .eq("family_id",familyMembership.family_id).order("joined_at",{ascending:true});
+      if(membersError)throw membersError;
+      familyProfiles=(members||[]).map(m=>({id:m.user_id,role:m.role,created_at:m.joined_at,display_name:m.profile?.display_name||"Family member"}));
+      if(familyAdmin){
+        const {data:invites,error:inviteError}=await familyClient.rpc("lifehub_list_invites");
+        if(inviteError)console.warn("LifeHub invite list unavailable",inviteError);
+        else familyInvites=invites||[];
+      }
+    }
     const {data:messages,error:messagesError}=await familyClient.from("lifehub_messages").select("id,sender_id,recipient_id,sender_name,title,body,kind,status,created_at,read_at,responded_at").or("sender_id.eq."+familyUser.id+",recipient_id.eq."+familyUser.id).order("created_at",{ascending:false}).limit(100);
     if(messagesError)throw messagesError;
     familyMessages=messages||[];
@@ -296,6 +384,7 @@ async function familyRefresh(quiet){
   }catch(error){console.error("LifeHub family error",error);if(!quiet)toast(error.message||"Could not load family data");}
   finally{familyRefreshing=false;}
 }
+
 function familySubscribe(userId){
   if(!familyClient||familyChannelUser===userId)return;
   if(familyChannel)familyClient.removeChannel(familyChannel);
@@ -310,21 +399,63 @@ function familySubscribe(userId){
     .on("postgres_changes",{event:"UPDATE",schema:"public",table:"lifehub_messages",filter:"sender_id=eq."+userId},()=>familyRefresh(true))
     .subscribe();
 }
+function familyAuthErrorMessage(error){
+  const message=String(error?.message||"");
+  const code=String(error?.code||"");
+  if(code==="email_address_not_authorized"||/only.*team|authorized.*email/i.test(message))return "Supabase's built-in email service only sends to project team addresses. Configure custom SMTP to send codes to normal Gmail accounts.";
+  if(code==="over_email_send_rate_limit"||/email rate limit/i.test(message))return "Email sending limit reached. Wait before requesting another code.";
+  if(/already confirmed/i.test(message))return "This email is already verified. Sign in instead.";
+  if(/invalid login credentials/i.test(message))return "Email or password is incorrect. If you have not verified the email yet, request a new code.";
+  return message||"Something went wrong. Please try again.";
+}
+function familyVerificationCard(){
+  if(!familyPendingEmail)return "";
+  return '<section class="card"><div class="head"><div><h2>'+ic("mail")+' Verify your email</h2><div class="sub">Enter the one-time code sent to '+esc(familyPendingEmail)+'.</div></div></div><form id="familyVerifyForm" class="family-form"><input class="input" id="familyVerifyCode" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6,8}" minlength="6" maxlength="8" placeholder="6-digit email code" required><button class="primary full" type="submit">Verify email</button></form><button class="secondary full" data-action="family-resend-code">Resend verification code</button><p class="family-note">Check Spam/Junk too. A code can only arrive if the Supabase project has working email delivery and its email template includes the one-time token.</p></section>';
+}
 async function familySignIn(){
-  const email=document.getElementById("familyLoginEmail").value.trim();
+  const email=document.getElementById("familyLoginEmail").value.trim().toLowerCase();
   const password=document.getElementById("familyLoginPassword").value;
   const {error}=await familyClient.auth.signInWithPassword({email,password});
-  if(error){toast(error.message||"Sign in failed");return;}
-  await familyRefresh(false);toast("Signed in to LifeHub");
+  if(error){if(/email not confirmed/i.test(error.message||"")){familyPendingEmail=email;render();toast("Verify your email before signing in.");return;}toast(familyAuthErrorMessage(error));return;}
+  familyPendingEmail="";await familyRefresh(false);toast("Signed in to LifeHub");
 }
 async function familySignUp(){
   const name=document.getElementById("familySignupName").value.trim();
-  const email=document.getElementById("familySignupEmail").value.trim();
+  const email=document.getElementById("familySignupEmail").value.trim().toLowerCase();
   const password=document.getElementById("familySignupPassword").value;
-  const {data,error}=await familyClient.auth.signUp({email,password,options:{data:{display_name:name}}});
-  if(error){toast(error.message||"Could not create account");return;}
-  if(data.session){await familyRefresh(false);toast("LifeHub account created");}
-  else toast("Check the email to confirm the account, then return and sign in.");
+  if(name.length<2||password.length<8){toast("Use a display name and a password with at least 8 characters.");return;}
+  const {data,error}=await familyClient.auth.signUp({email,password,options:{data:{display_name:name},emailRedirectTo:"app.lifehub.mobile://auth/callback"}});
+  if(error){toast(familyAuthErrorMessage(error));return;}
+  if(data.session){familyPendingEmail="";await familyRefresh(false);toast("LifeHub account created");return;}
+  familyPendingEmail=email;familyPendingName=name;render();toast("Account request received. Send or enter the email verification code below.");
+}
+async function familyResendCode(){
+  const email=familyPendingEmail||document.getElementById("familySignupEmail")?.value.trim().toLowerCase()||document.getElementById("familyLoginEmail")?.value.trim().toLowerCase();
+  if(!email){toast("Enter your email address first.");return;}
+  const {error}=await familyClient.auth.resend({type:"signup",email});
+  if(error){toast(familyAuthErrorMessage(error));return;}
+  familyPendingEmail=email;render();toast("Verification email requested. Check Inbox and Spam/Junk.");
+}
+async function familyVerifyCode(form){
+  form.preventDefault();
+  const token=document.getElementById("familyVerifyCode")?.value.trim();
+  if(!familyPendingEmail||!token){toast("Enter the code from your email.");return;}
+  const {data,error}=await familyClient.auth.verifyOtp({email:familyPendingEmail,token,type:"email"});
+  if(error){toast(familyAuthErrorMessage(error));return;}
+  familyPendingEmail="";familyPendingName="";
+  if(data.session){await familyRefresh(false);toast("Email verified. Welcome to LifeHub!");}
+  else{render();toast("Email verified. Sign in to continue.");}
+}
+async function familySaveProfile(form){
+  form.preventDefault();
+  if(!familyUser||!familyClient)return;
+  const name=document.getElementById("familyDisplayName")?.value.trim();
+  if(!name||name.length<2){toast("Display name must be at least 2 characters.");return;}
+  const {error}=await familyClient.from("lifehub_profiles").update({display_name:name}).eq("id",familyUser.id);
+  if(error){toast(familyAuthErrorMessage(error));return;}
+  const {error:metaError}=await familyClient.auth.updateUser({data:{display_name:name}});
+  await familyRefresh(false);
+  toast(metaError?"Profile saved.":"Family profile updated.");
 }
 async function familySignOut(){
   if(!familyClient)return;
@@ -333,17 +464,168 @@ async function familySignOut(){
 }
 async function familySendMessage(form){
   form.preventDefault();
-  if(!familyAdmin||!familyUser||!familyClient)return;
-  const recipient=document.getElementById("familyRecipient")?.value;
+  if(!familyUser||!familyClient||!familyMembership){toast("Join a family before sending messages");return;}
   const title=document.getElementById("familyTitle")?.value.trim();
   const body=document.getElementById("familyBody")?.value.trim();
-  const kind=document.getElementById("familyKind")?.value||"request";
-  if(!recipient||!title||!body){toast("Fill in the message first");return;}
-  const {error}=await familyClient.from("lifehub_messages").insert({sender_id:familyUser.id,recipient_id:recipient,sender_name:familyProfile?.display_name||"LifeHub admin",title,body,kind});
+  if(!title||!body){toast("Fill in the message first");return;}
+  let recipient="",kind="request";
+  if(familyAdmin){
+    recipient=document.getElementById("familyRecipient")?.value||"";
+    kind=document.getElementById("familyKind")?.value||"announcement";
+  }else{
+    recipient=familyProfiles.find(p=>p.role==="owner"||p.role==="parent")?.id||"";
+    kind="request";
+  }
+  if(!recipient){toast("No family parent is available to receive this message");return;}
+  const {error}=await familyClient.from("lifehub_messages").insert({
+    sender_id:familyUser.id,recipient_id:recipient,
+    sender_name:familyProfile?.display_name||"LifeHub member",
+    title,body,kind
+  });
   if(error){toast(error.message||"Message could not be sent");return;}
-  document.getElementById("familyBody").value="";
-  toast("Message sent");await familyRefresh(true);
+  form.reset();
+  toast(kind==="request"?"Request sent to your parent":"Family message sent");
+  await familyRefresh(true);
 }
+async function familyCreateInvite(form){
+  form.preventDefault();
+  if(!familyAdmin||!familyMembership){toast("Parent access is required to invite family members");return;}
+  const email=document.getElementById("familyInviteEmail")?.value.trim().toLowerCase()||null;
+  const role=document.getElementById("familyInviteRole")?.value||"member";
+  const {data,error}=await familyClient.rpc("lifehub_create_invite",{p_email:email,p_role:role});
+  if(error){toast(error.message||"Could not create invite");return;}
+  familyLastInviteCode=String(data?.invite_code||"");
+  if(!familyLastInviteCode){toast("Invite was created, but no code was returned. Refresh and try again.");return;}
+  toast("Family invite created. Share the code with your family member.");
+  await familyRefresh(true);
+}
+async function familyJoinWithCode(form){
+  form.preventDefault();
+  if(!familyUser||!familyClient){toast("Sign in before joining a family");return;}
+  const code=document.getElementById("familyJoinCode")?.value.trim().replace(/\s+/g,"").toUpperCase();
+  if(!code||code.length!==16){toast("Enter the full 16-character invite code");return;}
+  const {data,error}=await familyClient.rpc("lifehub_accept_invite",{p_code:code});
+  if(error){toast(error.message||"Could not join this family");return;}
+  familyLastInviteCode="";
+  await familyRefresh(false);
+  toast("You joined "+(data?.family_name||"your family")+"!");
+}
+function familyInviteShareText(){
+  return "Join my LifeHub family!\nInvite code: "+familyLastInviteCode+"\nOpen LifeHub → Family → Join your family, then enter this code. It expires in 7 days.";
+}
+function familyShareInvite(){
+  if(!familyLastInviteCode){toast("Create an invite code first");return;}
+  const message=familyInviteShareText();
+  try{
+    if(window.LifeHubNative?.shareText){window.LifeHubNative.shareText("LifeHub family invite",message);return;}
+    if(navigator.share){navigator.share({title:"LifeHub family invite",text:message}).catch(()=>{});return;}
+    if(navigator.clipboard?.writeText){navigator.clipboard.writeText(message).then(()=>toast("Invite copied")).catch(()=>toast(message));return;}
+    toast(message);
+  }catch(error){toast("Could not open sharing. Copy the code manually.");}
+}
+function familyCopyInvite(){
+  if(!familyLastInviteCode){toast("Create an invite code first");return;}
+  try{
+    if(window.LifeHubNative?.copyText){window.LifeHubNative.copyText(familyLastInviteCode);toast("Invite code copied");return;}
+    if(navigator.clipboard?.writeText){navigator.clipboard.writeText(familyLastInviteCode).then(()=>toast("Invite code copied")).catch(()=>toast("Select and copy the code above."));return;}
+    toast("Select and copy the code above.");
+  }catch(error){toast("Select and copy the code above.");}
+}
+async function familyRevokeInvite(inviteId){
+  if(!familyAdmin||!inviteId)return;
+  const {error}=await familyClient.rpc("lifehub_revoke_invite",{p_invite_id:inviteId});
+  if(error){toast(error.message||"Could not revoke invite");return;}
+  if(familyLastInviteCode)familyLastInviteCode="";
+  toast("Invite revoked");
+  await familyRefresh(true);
+}
+
+function familyCommandConsole(){
+  const output=familyCommandHistory.length?familyCommandHistory.map(esc).join("<br>"):'<span style="color:var(--muted)">Type /help to see commands.</span>';
+  return '<section class="card"><div class="head"><div><h2>⌘ Admin command console</h2><div class="sub">Run family-management commands as the signed-in admin.</div></div><span class="family-status">Console</span></div><div id="familyCommandOutput" role="log" aria-live="polite" style="min-height:86px;max-height:210px;overflow:auto;padding:12px;border-radius:14px;background:var(--surface2);font:12px/1.6 ui-monospace,monospace;white-space:pre-wrap">'+output+'</div><form id="familyCommandForm" class="family-form" style="margin-top:12px"><input class="input" id="familyCommandInput" maxlength="1200" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="/announce Family dinner at 18:00" aria-label="Admin command" required><button class="primary full" type="submit">Run command</button></form><p class="family-note">Commands send real messages to family accounts. Check the recipient and text before running them.</p></section>';
+}
+function familyCommandPrint(line){
+  familyCommandHistory.push(String(line));
+  if(familyCommandHistory.length>30)familyCommandHistory.shift();
+  const out=document.getElementById("familyCommandOutput");
+  if(out){out.textContent=familyCommandHistory.join("\n");out.scrollTop=out.scrollHeight;}
+}
+async function familyRunCommand(event){
+  event.preventDefault();
+  if(!familyAdmin||!familyUser||!familyClient){toast("Admin access required");return;}
+  const input=document.getElementById("familyCommandInput");
+  const raw=String(input?.value||"").trim();
+  if(!raw)return;
+  if(input)input.value="";
+  familyCommandPrint("> "+raw);
+  const split=raw.match(/^\/(\w+)(?:\s+([\s\S]*))?$/);
+  if(!split){familyCommandPrint("Invalid command. Type /help.");return;}
+  const command=split[1].toLowerCase(),arg=(split[2]||"").trim();
+  if(command==="help"){
+    familyCommandPrint("Available commands:");
+    familyCommandPrint("/announce <message> — send to every other family member");
+    familyCommandPrint('/notify "<member name>" <message> — send privately');
+    familyCommandPrint("/users — list family members");
+    familyCommandPrint("/requests — list unread requests sent to you");
+    familyCommandPrint("/approve <message id> — approve a request sent to you");
+    familyCommandPrint("/decline <message id> — decline a request sent to you");
+    familyCommandPrint("/log — show this console session's recent commands");
+    familyCommandPrint("/clear — clear this console");
+    familyCommandPrint("Ban/unban are not enabled: access restrictions need server-side policies, not a client-only command.");
+    return;
+  }
+  if(command==="clear"){familyCommandHistory=[];const out=document.getElementById("familyCommandOutput");if(out)out.textContent="Console cleared.";return;}
+  if(command==="log"){familyCommandPrint("Recent command output is shown above. The console keeps up to 30 lines for this session.");return;}
+  if(command==="users"){
+    if(!familyProfiles.length){familyCommandPrint("No family members are registered yet.");return;}
+    familyProfiles.forEach(p=>familyCommandPrint((p.id===familyUser.id?"[ADMIN] ":"[MEMBER] ")+p.display_name+" · "+p.id));
+    return;
+  }
+  if(command==="requests"){
+    const requests=familyMessages.filter(m=>m.recipient_id===familyUser.id&&m.kind==="request"&&m.status==="unread");
+    if(!requests.length){familyCommandPrint("No unread requests are waiting for you.");return;}
+    requests.forEach(m=>familyCommandPrint(m.id+" · "+m.sender_name+": "+m.title+" — "+m.body));
+    return;
+  }
+  if(command==="announce"){
+    if(!arg){familyCommandPrint("Usage: /announce <message>");return;}
+    const recipients=familyProfiles.filter(p=>p.id!==familyUser.id);
+    if(!recipients.length){familyCommandPrint("No other family accounts exist yet.");return;}
+    const rows=recipients.map(p=>({sender_id:familyUser.id,recipient_id:p.id,sender_name:familyProfile?.display_name||"LifeHub admin",title:"Family announcement",body:arg.slice(0,1500),kind:"announcement"}));
+    const {error}=await familyClient.from("lifehub_messages").insert(rows);
+    if(error){familyCommandPrint("Failed: "+error.message);return;}
+    familyCommandPrint("Announcement sent to "+rows.length+" family member(s).");
+    await familyRefresh(true);return;
+  }
+  if(command==="notify"){
+    const quoted=arg.match(/^"([^"]+)"\s+([\s\S]+)$/),firstSpace=arg.indexOf(" ");
+    if(!quoted&&(firstSpace<1||!arg.slice(firstSpace+1).trim())){familyCommandPrint('Usage: /notify "<member name>" <message>');return;}
+    const targetName=(quoted?quoted[1]:arg.slice(0,firstSpace)).trim().toLowerCase(),message=(quoted?quoted[2]:arg.slice(firstSpace+1)).trim();
+    const matches=familyProfiles.filter(p=>p.id!==familyUser.id&&p.display_name.toLowerCase()===targetName);
+    if(matches.length!==1){familyCommandPrint(matches.length?"More than one member has that name. Use a unique display name.":"Member not found. Use /users.");return;}
+    const target=matches[0];
+    const {error}=await familyClient.from("lifehub_messages").insert({sender_id:familyUser.id,recipient_id:target.id,sender_name:familyProfile?.display_name||"LifeHub admin",title:"LifeHub notification",body:message.slice(0,1500),kind:"announcement"});
+    if(error){familyCommandPrint("Failed: "+error.message);return;}
+    familyCommandPrint("Notification sent to "+target.display_name+".");
+    await familyRefresh(true);return;
+  }
+  if(command==="approve"||command==="decline"){
+    if(!arg){familyCommandPrint("Usage: /"+command+" <message id>");return;}
+    const request=familyMessages.find(m=>m.id===arg&&m.recipient_id===familyUser.id&&m.kind==="request"&&m.status==="unread");
+    if(!request){familyCommandPrint("Request not found in your unread inbox. Use /requests to list requests.");return;}
+    const status=command==="approve"?"approved":"declined";
+    const {error}=await familyClient.from("lifehub_messages").update({status,read_at:new Date().toISOString()}).eq("id",request.id).eq("recipient_id",familyUser.id);
+    if(error){familyCommandPrint("Failed: "+error.message);return;}
+    familyCommandPrint("Request "+status+".");
+    await familyRefresh(true);return;
+  }
+  if(command==="ban"||command==="unban"){
+    familyCommandPrint("Not enabled. Server-enforced access controls must be added before member access can be changed safely.");
+    return;
+  }
+  familyCommandPrint("Unknown command. Type /help.");
+}
+
 async function familyUpdateMessage(idValue,status){
   if(!familyUser||!familyClient)return;
   const {error}=await familyClient.from("lifehub_messages").update({status,read_at:new Date().toISOString()}).eq("id",idValue).eq("recipient_id",familyUser.id);
@@ -358,8 +640,8 @@ function familyEnableAlerts(){
 
 function welcome(){let map={home:[greet(),"A little progress adds up. Start anywhere."],tasks:["Your tasks.","Turn the busy stuff into clear next steps."],habits:["Build your rhythm.","Small routines can make a big difference."],focus:["Find your focus.","Give one thing your full attention."],notes:["Clear your mind.","Keep ideas and reminders in one place."],discover:["Explore nearby.","Food, places, maps and weather in one place."],family:["Family messages.","Send a request or announcement to a LifeHub member."]}[view];document.getElementById("dateLine").textContent=new Date().toLocaleDateString(undefined,{weekday:"long",month:"long",day:"numeric"}).toUpperCase();document.getElementById("pageTitle").textContent=map[0];document.getElementById("pageSubtitle").textContent=map[1]}
 function greet(){let h=new Date().getHours();return h<12?"Good morning.":h<18?"Good afternoon.":"Good evening."}
-function setTheme(){document.body.classList.toggle("dark",data.theme==="dark");document.getElementById("themeBtn").innerHTML=ic(data.theme==="dark"?"sun":"moon");if(window.LifeHubNative?.setDarkMode)LifeHubNative.setDarkMode(data.theme==="dark")}
-function render(){welcome();let nav={home:"home",tasks:"tasks",habits:"habits",focus:"focus",notes:"notes",discover:"explore",family:"family"};document.querySelectorAll(".nav button").forEach(b=>{let v=b.dataset.view;b.classList.toggle("active",v===view);let label=v==="discover"?"Explore":v[0].toUpperCase()+v.slice(1);if(v==="family"&&familyUnreadCount)label+=" · "+familyUnreadCount;b.innerHTML=ic(nav[v])+"<span>"+label+"</span>"});document.getElementById("logo").innerHTML=ic("logo",25);main.innerHTML=({home,tasks,habits,focus,notes,discover,family}[view])();setTheme();if(view==="home")updateLiveClock();if(view==="focus")updateTimer();if(view==="discover")setTimeout(initExploreMap,100)}
+function setTheme(){const dark=data.theme==="dark"||(data.theme==="system"&&window.matchMedia?.("(prefers-color-scheme: dark)").matches);document.body.classList.toggle("dark",!!dark);document.getElementById("themeBtn").innerHTML=ic(dark?"sun":"moon");if(window.LifeHubNative?.setDarkMode)LifeHubNative.setDarkMode(!!dark);applyAppearance()}
+function render(){welcome();let nav={home:"home",tasks:"tasks",habits:"habits",focus:"focus",notes:"notes",discover:"explore",family:"family"};document.querySelectorAll(".nav button").forEach(b=>{let v=b.dataset.view;b.classList.toggle("active",v===view);let label=v==="discover"?"Explore":v[0].toUpperCase()+v.slice(1);if(v==="family"&&familyUnreadCount)label+=" · "+familyUnreadCount;b.innerHTML=ic(nav[v])+"<span>"+label+"</span>"});document.getElementById("logo").innerHTML=ic("logo",25);main.innerHTML=({home,tasks,habits,focus,notes,discover,family}[view])();main.classList.remove("lh-page-enter");requestAnimationFrame(()=>main.classList.add("lh-page-enter"));setTimeout(()=>main.classList.remove("lh-page-enter"),260);const motionItems=[...main.children];if("IntersectionObserver"in window){const revealObserver=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add("lh-scroll-visible");revealObserver.unobserve(entry.target)}}),{threshold:.08,rootMargin:"0px 0px -35px 0px"});motionItems.forEach((el,i)=>{el.classList.add("lh-scroll-item");el.style.setProperty("--lh-reveal-index",i);revealObserver.observe(el)})}else motionItems.forEach(el=>el.classList.add("lh-scroll-visible"));setTheme();if(view==="home")updateLiveClock();if(view==="focus")updateTimer();if(view==="discover")setTimeout(initExploreMap,100)}
 function go(v){if(!["home","tasks","habits","focus","notes","discover","family"].includes(v))return;view=v;render();if(view==="family")setTimeout(familyInit,0);scrollTo({top:0,behavior:"smooth"})}
 function taskToggle(idv){let t=data.tasks.find(x=>x.id===idv);if(!t)return;t.done=!t.done;t.doneAt=t.done?day():"";save();haptic();render();if(t.done)toast("Task completed — nice work")}
 function habitToggle(idv){let h=data.habits.find(x=>x.id===idv);if(!h)return;h.dates=h.dates||[];let i=h.dates.indexOf(day());if(i<0)h.dates.push(day());else h.dates.splice(i,1);save();haptic();render();toast(i<0?"Habit checked off":"Habit unchecked")}
@@ -368,27 +650,152 @@ function closeSheet(){sheet.hidden=true;document.body.style.overflow=""}
 function showSheet(title,content){document.getElementById("sheetTitle").textContent=title;sheetContent.innerHTML=content;sheet.hidden=false;document.body.style.overflow="hidden"}
 function addHabitSheet(){showSheet("Add a habit",'<form id="habitForm" class="sheet-content"><label style="font-size:11px;font-weight:850;color:var(--muted)" for="habitInput">HABIT NAME</label><input class="input" id="habitInput" maxlength="55" placeholder="e.g. Read for five minutes" required><button class="primary full" type="submit">'+ic("plus")+' Add habit</button></form>');setTimeout(()=>document.getElementById("habitInput")?.focus(),100)}
 function exportBackup(){let txt=JSON.stringify({...data,exportedAt:new Date().toISOString()},null,2);if(window.LifeHubNative?.shareText){LifeHubNative.shareText("LifeHub backup",txt);return}let url=URL.createObjectURL(new Blob([txt],{type:"application/json"})),a=document.createElement("a");a.href=url;a.download="lifehub-backup.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1200);toast("Backup exported")}
-function settings(){showSheet("Settings",'<button class="sheet-action" data-sheet="theme">'+ic(data.theme==="dark"?"sun":"moon")+' Switch to '+(data.theme==="dark"?"light":"dark")+' theme</button><button class="sheet-action" data-sheet="export">'+ic("download")+' Export your LifeHub backup</button><p class="sub" style="line-height:1.7">Your tasks, habits and notes are stored on this device. Export a backup before clearing app data.</p><div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted)"><span>LifeHub for Android</span><b>v1.1.0</b></div>')}
+function applyAppearance(){
+ const p=data.appearance,glass=Math.max(0,Math.min(100,Number(p.glass)||0)),blur=Math.max(0,Math.min(24,Number(p.blur)||0)),motion=Math.max(50,Math.min(150,Number(p.motion)||100));
+ document.documentElement.style.setProperty("--lh-glass-alpha",String(.48+glass/100*.34));
+ document.documentElement.style.setProperty("--lh-glass-blur",blur+"px");
+ document.documentElement.style.setProperty("--lh-motion",p.reduceMotion?"0ms":Math.round(260*motion/100)+"ms");
+ document.body.classList.toggle("lh-reduce-motion",!!p.reduceMotion);
+ document.body.classList.toggle("lh-glass-off",glass===0);
+}
+function appearanceChange(key,value){
+ data.appearance[key]=value;save();applyAppearance();
+ const label=document.getElementById("appearance-"+key+"-value");
+ if(label)label.textContent=key==="blur"?value+" px":value+"%";
+}
+function settings(){
+ const p=data.appearance;
+ showSheet("Settings",
+ '<div class="settings-section"><div class="settings-title">LIQUID GLASS</div>'+
+ '<label class="settings-label" for="appearance-glass">Glass intensity <b id="appearance-glass-value">'+p.glass+'%</b></label><input class="settings-range" id="appearance-glass" data-appearance="glass" type="range" min="0" max="100" value="'+p.glass+'">'+
+ '<label class="settings-label" for="appearance-blur">Glass blur <b id="appearance-blur-value">'+p.blur+' px</b></label><input class="settings-range" id="appearance-blur" data-appearance="blur" type="range" min="0" max="24" value="'+p.blur+'">'+
+ '<label class="settings-label" for="appearance-motion">Animation speed <b id="appearance-motion-value">'+p.motion+'%</b></label><input class="settings-range" id="appearance-motion" data-appearance="motion" type="range" min="50" max="150" step="5" value="'+p.motion+'">'+
+ '<label class="settings-toggle"><span><b>Reduce motion</b><small>Use simpler transitions</small></span><input data-appearance="reduceMotion" type="checkbox" '+(p.reduceMotion?'checked':'')+'></label>'+
+ '<div class="settings-hint">Preview changes instantly. Preferences are saved on this device.</div></div>'+
+ '<div class="settings-section"><div class="settings-title">THEME</div><div class="settings-theme"><button class="chip '+(data.theme==="light"?"active":"")+'" data-theme-choice="light">Light</button><button class="chip '+(data.theme==="dark"?"active":"")+'" data-theme-choice="dark">Dark</button><button class="chip '+(data.theme==="system"?"active":"")+'" data-theme-choice="system">System</button></div></div>'+
+ '<button class="sheet-action" data-sheet="export">'+ic("download")+' Export your LifeHub backup</button><p class="sub" style="line-height:1.7">Your tasks, habits and notes are stored on this device. Export a backup before clearing app data.</p><div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted)"><span>LifeHub for Android</span><b>v1.2.0</b></div>');
+}
 function updateTimer(){let e=document.getElementById("timerText");if(!e)return;let n=left(),m=data.focus.mode,d=DUR[m]||1500,r=data.focus.end>Date.now();e.textContent=clock(n);document.getElementById("timerNote").textContent=r?"Time to stay present":n===0?"Ready for another round":"One thing at a time";document.getElementById("timerToggle").innerHTML=ic(r?"pause":"play")+(r?"Pause":n===d?"Start":"Resume");let arc=document.querySelector(".timer-ring .arc");if(arc)arc.style.strokeDashoffset=String(691*(1-n/d))}
 function timerTick(){if(!data.focus.end)return;let n=left();if(n<=0){clearInterval(timer);timer=null;data.focus.end=0;data.focus.left=0;if(data.focus.mode==="focus"){data.sessions++;toast("Focus session complete. Great work!")}else toast("Break finished. Ready when you are.");save();updateTimer();return}data.focus.left=n;updateTimer()}
 function setMode(m){clearInterval(timer);timer=null;if(!DUR[m])return;data.focus.mode=m;data.focus.left=DUR[m];data.focus.end=0;save();render()}
-function timerToggle(){if(data.focus.end>Date.now()){data.focus.left=left();data.focus.end=0;clearInterval(timer);timer=null}else{let n=left()||DUR[data.focus.mode];data.focus.left=n;data.focus.end=Date.now()+n*1000;timer=setInterval(timerTick,300)}save();updateTimer()}
+function timerToggle(){if(data.focus.end>Date.now()){data.focus.left=left();data.focus.end=0;clearInterval(timer);timer=null}else{let n=left()||DUR[data.focus.mode];data.focus.left=n;data.focus.end=Date.now()+n*1000;timer=setInterval(timerTick,1000)}save();updateTimer()}
 function timerReset(){clearInterval(timer);timer=null;data.focus.end=0;data.focus.left=DUR[data.focus.mode]||1500;save();updateTimer()}
-main.addEventListener("click",e=>{let v=e.target.closest("[data-view]");if(v){go(v.dataset.view);return}let b=e.target.closest("[data-action]");if(!b)return;let a=b.dataset.action,di=b.dataset.id;if(a==="task-toggle")taskToggle(di);else if(a==="task-delete"){data.tasks=data.tasks.filter(t=>t.id!==di);save();render();toast("Task removed")}else if(a==="filter"){filter=b.dataset.filter;render()}else if(a==="habit-toggle")habitToggle(di);else if(a==="habit-add")addHabitSheet();else if(a==="note-new"){let n={id:id(),title:"Untitled note",text:""};data.notes.unshift(n);data.activeNote=n.id;save();render();setTimeout(()=>document.getElementById("noteTitle")?.focus(),50)}else if(a==="note-select"){data.activeNote=di;save();render()}else if(a==="note-delete"){if(confirm("Delete this note?")){data.notes=data.notes.filter(x=>x.id!==di);data.activeNote=data.notes[0]?.id||null;save();render();toast("Note deleted")}}else if(a==="mode")setMode(b.dataset.mode);else if(a==="timer-toggle")timerToggle();else if(a==="timer-reset")timerReset();else if(a==="explore-locate")requestExploreLocation();else if(a==="explore-weather")loadExploreWeather();else if(a==="map-street")setExploreMapMode("street");else if(a==="map-satellite")setExploreMapMode("satellite");else if(a==="map-radar")setExploreMapMode("radar");else if(a==="place-filter"){nearbyFilter=b.dataset.filter;renderNearbyPlaces()}else if(a==="family-signout")familySignOut();else if(a==="family-enable-alerts")familyEnableAlerts();else if(a==="family-message-read")familyUpdateMessage(di,"read");else if(a==="family-message-approve")familyUpdateMessage(di,"approved");else if(a==="family-message-decline")familyUpdateMessage(di,"declined")});
-main.addEventListener("submit",e=>{if(e.target.id==="taskForm"){e.preventDefault();addTask(document.getElementById("taskInput").value);document.getElementById("taskInput")?.focus()}if(e.target.id==="habitForm"){e.preventDefault();let n=document.getElementById("habitInput").value.trim();if(n){data.habits.push({id:id(),name:n,dates:[]});save();closeSheet();render();toast("Habit added")}}if(e.target.id==="familyLoginForm"){e.preventDefault();familySignIn()}if(e.target.id==="familySignupForm"){e.preventDefault();familySignUp()}if(e.target.id==="familyMessageForm"){familySendMessage(e.target)}});
+window.addEventListener("error",e=>{console.error("LifeHub JavaScript error",e.message,e.filename,e.lineno);});
+window.addEventListener("unhandledrejection",e=>{console.error("LifeHub unhandled promise rejection",e.reason);});
+document.addEventListener("click",e=>{const a=e.target.closest('a[target="_blank"][href]');if(!a)return;const u=new URL(a.href,location.href);if(u.protocol==="https:"||u.protocol==="http:"){e.preventDefault();location.href=u.href;}},true);
+main.addEventListener("click",e=>{let v=e.target.closest("[data-view]");if(v){go(v.dataset.view);return}let b=e.target.closest("[data-action]");if(!b)return;let a=b.dataset.action,di=b.dataset.id;if(a==="task-toggle")taskToggle(di);else if(a==="task-delete"){data.tasks=data.tasks.filter(t=>t.id!==di);save();render();toast("Task removed")}else if(a==="filter"){filter=b.dataset.filter;render()}else if(a==="habit-toggle")habitToggle(di);else if(a==="habit-add")addHabitSheet();else if(a==="note-new"){let n={id:id(),title:"Untitled note",text:""};data.notes.unshift(n);data.activeNote=n.id;save();render();setTimeout(()=>document.getElementById("noteTitle")?.focus(),50)}else if(a==="note-select"){data.activeNote=di;save();render()}else if(a==="note-delete"){if(confirm("Delete this note?")){data.notes=data.notes.filter(x=>x.id!==di);data.activeNote=data.notes[0]?.id||null;save();render();toast("Note deleted")}}else if(a==="mode")setMode(b.dataset.mode);else if(a==="timer-toggle")timerToggle();else if(a==="timer-reset")timerReset();else if(a==="explore-locate")requestExploreLocation();else if(a==="explore-weather")loadExploreWeather();else if(a==="map-street")setExploreMapMode("street");else if(a==="map-satellite")setExploreMapMode("satellite");else if(a==="map-radar")setExploreMapMode("radar");else if(a==="place-filter"){nearbyFilter=b.dataset.filter;renderNearbyPlaces()}else if(a==="family-signout")familySignOut();else if(a==="family-enable-alerts")familyEnableAlerts();else if(a==="family-refresh")familyRefresh(false);else if(a==="family-resend-code")familyResendCode();else if(a==="family-share-invite")familyShareInvite();else if(a==="family-copy-invite")familyCopyInvite();else if(a==="family-revoke-invite")familyRevokeInvite(di);else if(a==="family-message-read")familyUpdateMessage(di,"read");else if(a==="family-message-approve")familyUpdateMessage(di,"approved");else if(a==="family-message-decline")familyUpdateMessage(di,"declined")});
+main.addEventListener("submit",e=>{const formId=e.target.id;if(formId==="taskForm"){e.preventDefault();addTask(document.getElementById("taskInput").value);document.getElementById("taskInput")?.focus()}else if(formId==="habitForm"){e.preventDefault();let n=document.getElementById("habitInput").value.trim();if(n){data.habits.push({id:id(),name:n,dates:[]});save();closeSheet();render();toast("Habit added")}}else if(formId==="familyLoginForm"){e.preventDefault();familySignIn()}else if(formId==="familySignupForm"){e.preventDefault();familySignUp()}else if(formId==="familyVerifyForm"){e.preventDefault();familyVerifyCode(e.target)}else if(formId==="familyProfileForm"){e.preventDefault();familySaveProfile(e.target)}else if(formId==="familyMessageForm"){e.preventDefault();familySendMessage(e.target)}else if(formId==="familyCommandForm"){e.preventDefault();familyRunCommand(e)}else if(formId==="familyInviteForm"){e.preventDefault();familyCreateInvite(e.target)}else if(formId==="familyJoinForm"){e.preventDefault();familyJoinWithCode(e.target)}});
 main.addEventListener("input",e=>{if(e.target.id==="noteTitle"||e.target.id==="noteText"){let n=activeNote();if(!n)return;if(e.target.id==="noteTitle")n.title=e.target.value||"Untitled note";else n.text=e.target.value;let c=document.getElementById("noteCount");if(c)c.textContent=(n.text||"").length+" characters";let s=document.getElementById("noteSaved");if(s)s.textContent="Saving…";clearTimeout(noteTimer);noteTimer=setTimeout(()=>{save();let z=document.getElementById("noteSaved");if(z)z.textContent="Saved on this device";document.querySelectorAll(".note-tab").forEach((el,i)=>{if(data.notes[i]?.id===n.id)el.textContent=n.title||"Untitled"})},350)}});
 document.querySelectorAll(".nav button").forEach(b=>b.addEventListener("click",()=>go(b.dataset.view)));
 document.getElementById("themeBtn").addEventListener("click",()=>{data.theme=data.theme==="dark"?"light":"dark";save();setTheme();toast(data.theme==="dark"?"Dark theme on":"Light theme on")});
 document.getElementById("settingsBtn").addEventListener("click",settings);
 document.getElementById("sheetClose").addEventListener("click",closeSheet);
 sheet.addEventListener("click",e=>{if(e.target===sheet)closeSheet()});
-sheetContent.addEventListener("click",e=>{let b=e.target.closest("[data-sheet]");if(!b)return;if(b.dataset.sheet==="theme"){data.theme=data.theme==="dark"?"light":"dark";save();setTheme();closeSheet();toast("Theme updated")}if(b.dataset.sheet==="export"){closeSheet();exportBackup()}});
+sheetContent.addEventListener("input",e=>{const el=e.target.closest("[data-appearance]");if(!el)return;const key=el.dataset.appearance;appearanceChange(key,key==="reduceMotion"?el.checked:Number(el.value))});
+sheetContent.addEventListener("click",e=>{const theme=e.target.closest("[data-theme-choice]");if(theme){data.theme=theme.dataset.themeChoice;save();setTheme();settings();return}const b=e.target.closest("[data-sheet]");if(b?.dataset.sheet==="export"){closeSheet();exportBackup()}});
 sheetContent.addEventListener("submit",e=>{if(e.target.id==="habitForm"){e.preventDefault();let n=document.getElementById("habitInput").value.trim();if(n){data.habits.push({id:id(),name:n,dates:[]});save();closeSheet();render();toast("Habit added")}}});
 document.addEventListener("visibilitychange",()=>{if(!document.hidden){timerTick();updateLiveClock()}});setInterval(()=>{if(!document.hidden)updateLiveClock()},1000);
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!sheet.hidden)closeSheet()});
 if("serviceWorker"in navigator&&location.protocol!=="file:")addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
-render();loadGoogleSymbols();if(data.focus.end>Date.now())timer=setInterval(timerTick,300);
+render();loadGoogleSymbols();if(data.focus.end>Date.now())timer=setInterval(timerTick,1000);
 window.LifeHubApp={back:()=>{if(!sheet.hidden){closeSheet();return true}if(view!=="home"){go("home");return true}return false}};
 })();
 </script>
+
+<style>
+#lh-device-launch{position:fixed;right:16px;bottom:calc(88px + env(safe-area-inset-bottom));z-index:18;border:0;border-radius:18px;padding:12px 15px;background:#243b78;color:#fff;font:800 12px Inter,system-ui;box-shadow:0 8px 24px #172b5740}
+#lh-device-panel{position:fixed;inset:auto 12px calc(80px + env(safe-area-inset-bottom));z-index:19;margin:auto;width:min(440px,calc(100vw - 24px));padding:18px;border:1px solid var(--line);border-radius:24px;background:var(--surface);color:var(--ink);box-shadow:0 18px 55px #10172b40;display:none}
+#lh-device-panel.open{display:block;animation:sheetIn .2s both}
+#lh-device-panel h3{margin:0 0 5px;font-size:17px}
+#lh-device-panel p{margin:0 0 12px;color:var(--muted);font-size:11px;line-height:1.45}
+.lh-device-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.lh-device-action{border:1px solid var(--line);border-radius:15px;background:var(--surface2);color:var(--ink);padding:13px 10px;text-align:left;font:750 11px Inter,system-ui;min-height:54px}
+.lh-device-action span{display:block;color:var(--muted);font-size:10px;font-weight:500;margin-top:4px}
+#lh-device-steps{font-size:24px;font-weight:900;letter-spacing:-.05em;color:var(--blue)}
+#lh-device-close{float:right;border:0;background:var(--surface2);border-radius:12px;padding:7px 10px;color:var(--ink)}
+
+/* LifeHub Liquid Glass */
+:root{--lh-glass-alpha:.72;--lh-glass-blur:18px;--lh-motion:260ms}
+.card,.stat,.nav,.sheet,.sheet-action,.iconbtn,.chip,.input,.textarea,.primary,.secondary,.danger,.habit-toggle,.task,.line,.habit-card,.settings-section,.hero-btn,.toast{transition-duration:var(--lh-motion)!important}
+.nav,.sheet{-webkit-backdrop-filter:blur(10px) saturate(1.15);backdrop-filter:blur(10px) saturate(1.15);border-color:color-mix(in srgb,var(--line) 72%,transparent)}
+.card,.stat,.sheet-action,.iconbtn,.chip,.input,.textarea,.secondary,.habit-toggle,.settings-section{-webkit-backdrop-filter:none;backdrop-filter:none;border-color:color-mix(in srgb,var(--line) 72%,transparent)}
+.card,.stat,.settings-section{box-shadow:0 12px 32px #1c2d5010,inset 0 1px 0 #ffffff65}
+.nav{background:color-mix(in srgb,var(--surface) 74%,transparent)!important;border:1px solid #ffffff65;box-shadow:0 12px 38px #1c2d5020,inset 0 1px 0 #ffffff90}
+.sheet{background:color-mix(in srgb,var(--surface) 86%,transparent)!important;border:1px solid #ffffff80;box-shadow:0 24px 70px #11182730,inset 0 1px 0 #ffffffa0}
+.iconbtn,.chip,.secondary,.sheet-action{border:1px solid color-mix(in srgb,var(--line) 75%,transparent)}
+.primary,.hero-btn{box-shadow:0 8px 22px #4163eb30,inset 0 1px 0 #ffffff55}
+.card:active,.stat:active,.iconbtn:active,.chip:active,.primary:active,.secondary:active{transform:scale(.985)}
+.settings-section{background:color-mix(in srgb,var(--surface) calc(var(--lh-glass-alpha)*100%),transparent);border:1px solid var(--line);border-radius:20px;padding:15px;margin:0 0 13px}
+.settings-title{font-size:11px;font-weight:900;letter-spacing:.08em;margin-bottom:13px;color:var(--muted)}
+.settings-label{display:flex;justify-content:space-between;gap:12px;font-size:11px;font-weight:750;color:var(--muted);margin:13px 0 8px}
+.settings-label b{color:var(--blue);font-variant-numeric:tabular-nums}
+.settings-range{width:100%;accent-color:var(--blue);margin:0 0 7px}
+.settings-toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 0 2px;border-top:1px solid var(--line);font-size:12px}
+.settings-toggle span{display:grid;gap:4px}.settings-toggle small,.settings-hint{font-size:10px;color:var(--muted)}
+.settings-toggle input{width:20px;height:20px;accent-color:var(--blue)}
+.settings-hint{margin-top:12px;line-height:1.5}.settings-theme{display:flex;gap:8px;flex-wrap:wrap}
+body.lh-glass-off .card,body.lh-glass-off .stat,body.lh-glass-off .nav,body.lh-glass-off .sheet,body.lh-glass-off .settings-section{-webkit-backdrop-filter:none;backdrop-filter:none}
+body.lh-reduce-motion *,body.lh-reduce-motion *::before,body.lh-reduce-motion *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
+@media(max-width:600px){.card,.stat,.nav,.sheet,.settings-section{-webkit-backdrop-filter:blur(min(var(--lh-glass-blur),16px)) saturate(1.3);backdrop-filter:blur(min(var(--lh-glass-blur),16px)) saturate(1.3)}}
+
+/* Refined navigation, scroll-reveal and content-change motion */
+:root{--lh-ease:cubic-bezier(.2,.78,.22,1)}
+html{scroll-behavior:smooth;scroll-padding-top:18px}
+main.lh-page-enter{animation:lhPageSwap .52s var(--lh-ease) both}
+main.lh-page-enter>*{animation:lhContentSwap .58s var(--lh-ease) both;animation-delay:calc(var(--lh-reveal-index,0)*35ms)}
+.lh-scroll-item{opacity:0;transform:translate3d(0,24px,0) scale(.985);filter:blur(5px);transition:opacity .62s var(--lh-ease),transform .72s var(--lh-ease),filter .62s ease;transition-delay:calc(min(var(--lh-reveal-index,0),5)*38ms);will-change:opacity,transform,filter}
+.lh-scroll-item.lh-scroll-visible{opacity:1;transform:translate3d(0,0,0) scale(1);filter:blur(0);will-change:auto}
+@keyframes lhPageSwap{from{opacity:.55}to{opacity:1}}
+@keyframes lhContentSwap{from{opacity:0;transform:translate3d(0,16px,0) scale(.99);filter:blur(4px)}to{opacity:1;transform:none;filter:blur(0)}}
+@media(prefers-reduced-motion:reduce){main.lh-page-enter,main.lh-page-enter>*,.lh-scroll-item{animation:none!important;transition:none!important;opacity:1!important;transform:none!important;filter:none!important}}
+body.lh-reduce-motion main.lh-page-enter,body.lh-reduce-motion main.lh-page-enter>*,body.lh-reduce-motion .lh-scroll-item{animation:none!important;transition:none!important;opacity:1!important;transform:none!important;filter:none!important}
+/* Android WebView performance pass: keep the glass look without expensive per-card blur */
+html,body{background-attachment:scroll!important}
+:root{--lh-motion:190ms}
+.card,.stat,.task,.habit-card,.line,.settings-section,.iconbtn,.chip,.input,.textarea,.secondary,.habit-toggle,.toast,.hero-btn{
+ -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+}
+.card,.stat,.task,.habit-card,.line,.settings-section{box-shadow:0 5px 16px rgba(34,54,104,.07),inset 0 1px 0 rgba(255,255,255,.55)!important}
+.nav,.sheet,.sheet-bg{-webkit-backdrop-filter:blur(7px) saturate(1.15)!important;backdrop-filter:blur(7px) saturate(1.15)!important}
+.hero{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+main{animation:none!important}
+main.lh-page-enter{animation:lhPageSwap .16s ease both!important}
+main.lh-page-enter>*{animation:none!important}
+.lh-scroll-item{filter:none!important;transform:translate3d(0,10px,0)!important;transition:opacity .2s ease,transform .24s ease!important;transition-delay:0ms!important;will-change:auto!important}
+.lh-scroll-item.lh-scroll-visible{filter:none!important;transform:none!important;will-change:auto!important}
+@media(max-width:600px){.nav,.sheet,.sheet-bg{-webkit-backdrop-filter:blur(7px) saturate(1.15)!important;backdrop-filter:blur(7px) saturate(1.15)!important}}
+@media(prefers-reduced-motion:reduce){.lh-scroll-item{opacity:1!important;transform:none!important}}
+</style>
+<button id="lh-device-launch" type="button" aria-expanded="false">Device tools</button>
+<section id="lh-device-panel" aria-label="Android device tools">
+  <button id="lh-device-close" type="button">Close</button>
+  <h3>Android tools</h3>
+  <p>Native LifeHub shortcuts. Android will show its own permission and system panels when needed.</p>
+  <div style="padding:10px 0 14px"><div id="lh-device-steps">—</div><small style="color:var(--muted)">steps today · sensor availability varies</small></div>
+  <div class="lh-device-grid">
+    <button class="lh-device-action" data-lh="steps">Enable step counter<span>Activity permission required</span></button>
+    <button class="lh-device-action" data-lh="wifi">Wi-Fi & internet<span>Android connectivity panel</span></button>
+    <button class="lh-device-action" data-lh="bluetooth">Bluetooth<span>Android Bluetooth settings</span></button>
+    <button class="lh-device-action" data-lh="notifications">Notifications<span>Allow LifeHub alerts</span></button>
+    <button class="lh-device-action" data-lh="appsettings">App permissions<span>Android app settings</span></button>
+    <button class="lh-device-action" data-lh="notifysettings">Notification settings<span>Manage channels and alerts</span></button>
+  </div>
+</section>
+<script>
+(()=> {
+ const launch=document.getElementById('lh-device-launch'), panel=document.getElementById('lh-device-panel');
+ const close=document.getElementById('lh-device-close'), steps=document.getElementById('lh-device-steps');
+ if(!launch||!panel)return;
+ const native=window.LifeHubNative;
+ const isAndroid=!!native;
+ launch.hidden=!isAndroid;
+ launch.addEventListener('click',()=>{panel.classList.toggle('open');launch.setAttribute('aria-expanded',panel.classList.contains('open')?'true':'false');if(panel.classList.contains('open')&&native){try{steps.textContent=Number(native.getDailySteps()).toLocaleString()}catch(_){steps.textContent='Unavailable'}}});
+ close.addEventListener('click',()=>{panel.classList.remove('open');launch.setAttribute('aria-expanded','false')});
+ panel.addEventListener('click',e=>{const b=e.target.closest('[data-lh]');if(!b||!native)return;switch(b.dataset.lh){case 'steps':native.requestStepCounter();break;case 'wifi':native.openWifiPanel();break;case 'bluetooth':native.openBluetoothSettings();break;case 'notifications':native.requestNotifications();break;case 'appsettings':native.openAppSettings();break;case 'notifysettings':native.openNotificationSettings();break;}});
+ window.lifeHubStepsUpdated=value=>{steps.textContent=Number(value||0).toLocaleString()};
+ if(native){try{steps.textContent=Number(native.getDailySteps()).toLocaleString()}catch(_){}}
+})();
+</script>
+
 </body></html>

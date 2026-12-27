@@ -6,6 +6,11 @@ on:
       - "lifehub/**"
       - "lifehub-android/**"
       - ".github/workflows/build-lifehub-play.yml"
+  pull_request:
+    paths:
+      - "lifehub/**"
+      - "lifehub-android/**"
+      - ".github/workflows/build-lifehub-play.yml"
   workflow_dispatch:
 
 permissions:
@@ -61,10 +66,11 @@ jobs:
           html = Path("lifehub/index.html").read_text(encoding="utf-8")
           scripts = re.findall(r'<script(?:\s[^>]*)?>(.*?)</script>', html, re.I | re.S)
           inline = [item for item in scripts if item.strip()]
-          assert len(inline) == 1, f"Expected one inline app script, found {len(inline)}"
-          Path("/tmp/lifehub-app.js").write_text(inline[0], encoding="utf-8")
+          assert inline, "No inline LifeHub scripts found"
+          for index, script in enumerate(inline):
+              Path(f"/tmp/lifehub-inline-{index}.js").write_text(script, encoding="utf-8")
           PY
-          node --check /tmp/lifehub-app.js
+          for script in /tmp/lifehub-inline-*.js; do node --check "$script"; done
       - name: Build Play release bundle
         working-directory: lifehub-android
         run: gradle --no-daemon --stacktrace :app:bundleRelease
