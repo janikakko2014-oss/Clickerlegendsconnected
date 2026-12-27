@@ -199,13 +199,15 @@ const familyClient = window.supabase && window.supabase.createClient
   : null;
 let familyUser=null,familyProfile=null,familyAdmin=false,familyProfiles=[],familyMessages=[],familyUnreadCount=0;
 let familyChannel=null,familyChannelUser=null,familyAuthBound=false,familyRefreshing=false;
+let familyPendingEmail="",familyPendingName="";
 
 function family(){
   const hero='<section class="family-hero"><div style="font-size:10px;font-weight:900;letter-spacing:.14em;color:#dce5ff">LIFEHUB FAMILY</div><h2>One place to reach each other.</h2><p>Send a request or an announcement. Members who join LifeHub can receive it in their inbox.</p></section>';
   if(!familyClient)return hero+'<section class="card"><div class="empty"><strong>Secure connection unavailable</strong><p>Check your internet connection and reopen this screen.</p></div></section>';
   if(!familyUser)return hero
     +'<section class="card"><div class="head"><div><h2>'+ic("book")+' Sign in</h2><div class="sub">Use your LifeHub account.</div></div></div><form id="familyLoginForm" class="family-form"><input class="input" type="email" id="familyLoginEmail" placeholder="Email address" autocomplete="email" required><input class="input" type="password" id="familyLoginPassword" placeholder="Password" autocomplete="current-password" minlength="6" required><button class="primary full" type="submit">'+ic("arrow")+' Sign in</button></form></section>'
-    +'<section class="card"><div class="head"><div><h2>'+ic("plus")+' Create an account</h2><div class="sub">Mom can create her account on her phone.</div></div></div><form id="familySignupForm" class="family-form"><input class="input" id="familySignupName" maxlength="40" placeholder="Display name" autocomplete="name" required><input class="input" type="email" id="familySignupEmail" placeholder="Email address" autocomplete="email" required><input class="input" type="password" id="familySignupPassword" placeholder="Create a password (6+ characters)" minlength="6" autocomplete="new-password" required><button class="primary full" type="submit">'+ic("plus")+' Create account</button></form><p class="family-note">Confirm the email if Supabase asks, then return and sign in. Only people who sign into LifeHub appear in the member list.</p></section>';
+    +'<section class="card"><div class="head"><div><h2>'+ic("plus")+' Create an account</h2><div class="sub">Create a separate account for each family member.</div></div></div><form id="familySignupForm" class="family-form"><input class="input" id="familySignupName" maxlength="40" placeholder="Display name" autocomplete="name" required><input class="input" type="email" id="familySignupEmail" placeholder="Email address" autocomplete="email" required><input class="input" type="password" id="familySignupPassword" placeholder="Create a password (8+ characters)" minlength="8" autocomplete="new-password" required><button class="primary full" type="submit">'+ic("plus")+' Create account</button></form><p class="family-note">We will send a verification email. Enter its one-time code below to finish creating your account.</p></section>'
+    +familyVerificationCard();
 
   const incoming=familyMessages.filter(m=>m.recipient_id===familyUser.id);
   const sent=familyMessages.filter(m=>m.sender_id===familyUser.id);
@@ -219,7 +221,7 @@ function family(){
      +'</section>'
     :'';
   return hero
-   +'<section class="card"><div class="head"><div><h2>'+ic("check")+' Account</h2><div class="sub">'+esc(familyProfile?.display_name||"LifeHub member")+' · '+(familyAdmin?'Admin access':'Member access')+'</div></div><button class="secondary" data-action="family-signout">Sign out</button></div><button class="secondary full" data-action="family-enable-alerts">'+ic("spark")+' Enable phone alerts</button><p class="family-note">Live alerts work while LifeHub is open and connected. Alerts when the app is fully closed need a separate push-notification service.</p></section>'
+   +'<section class="card"><div class="head"><div><h2>'+ic("check")+' Account</h2><div class="sub">'+esc(familyProfile?.display_name||"LifeHub member")+' · '+(familyAdmin?'Admin access':'Member access')+'</div></div><button class="secondary" data-action="family-signout">Sign out</button></div><form id="familyProfileForm" class="family-form"><label class="family-note" for="familyDisplayName">DISPLAY NAME</label><input class="input" id="familyDisplayName" maxlength="40" minlength="2" value="'+esc(familyProfile?.display_name||"")+'" required><button class="secondary full" type="submit">Save profile</button></form><button class="secondary full" data-action="family-refresh">'+ic("refresh")+' Refresh family inbox</button><button class="secondary full" data-action="family-enable-alerts">'+ic("spark")+' Enable phone alerts</button><p class="family-note">Live alerts work while LifeHub is open and connected. Alerts when the app is fully closed need a separate push-notification service.</p></section>'
    +adminPanel
    +'<section class="card"><div class="head"><div><h2>'+ic("book")+' Inbox</h2><div class="sub">'+incoming.length+' received message'+(incoming.length===1?'':'s')+'</div></div></div>'+familyMessageList(incoming,true)+'</section>'
    +(familyAdmin?'<section class="card"><div class="head"><div><h2>'+ic("arrow")+' Sent messages</h2><div class="sub">'+sent.length+' sent</div></div></div>'+familyMessageList(sent,false)+'</section>':'');
@@ -310,21 +312,63 @@ function familySubscribe(userId){
     .on("postgres_changes",{event:"UPDATE",schema:"public",table:"lifehub_messages",filter:"sender_id=eq."+userId},()=>familyRefresh(true))
     .subscribe();
 }
+function familyAuthErrorMessage(error){
+  const message=String(error?.message||"");
+  const code=String(error?.code||"");
+  if(code==="email_address_not_authorized"||/only.*team|authorized.*email/i.test(message))return "Supabase's built-in email service only sends to project team addresses. Configure custom SMTP to send codes to normal Gmail accounts.";
+  if(code==="over_email_send_rate_limit"||/email rate limit/i.test(message))return "Email sending limit reached. Wait before requesting another code.";
+  if(/already confirmed/i.test(message))return "This email is already verified. Sign in instead.";
+  if(/invalid login credentials/i.test(message))return "Email or password is incorrect. If you have not verified the email yet, request a new code.";
+  return message||"Something went wrong. Please try again.";
+}
+function familyVerificationCard(){
+  if(!familyPendingEmail)return "";
+  return '<section class="card"><div class="head"><div><h2>'+ic("mail")+' Verify your email</h2><div class="sub">Enter the one-time code sent to '+esc(familyPendingEmail)+'.</div></div></div><form id="familyVerifyForm" class="family-form"><input class="input" id="familyVerifyCode" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6,8}" minlength="6" maxlength="8" placeholder="6-digit email code" required><button class="primary full" type="submit">Verify email</button></form><button class="secondary full" data-action="family-resend-code">Resend verification code</button><p class="family-note">Check Spam/Junk too. A code can only arrive if the Supabase project has working email delivery and its email template includes the one-time token.</p></section>';
+}
 async function familySignIn(){
-  const email=document.getElementById("familyLoginEmail").value.trim();
+  const email=document.getElementById("familyLoginEmail").value.trim().toLowerCase();
   const password=document.getElementById("familyLoginPassword").value;
   const {error}=await familyClient.auth.signInWithPassword({email,password});
-  if(error){toast(error.message||"Sign in failed");return;}
-  await familyRefresh(false);toast("Signed in to LifeHub");
+  if(error){if(/email not confirmed/i.test(error.message||"")){familyPendingEmail=email;render();toast("Verify your email before signing in.");return;}toast(familyAuthErrorMessage(error));return;}
+  familyPendingEmail="";await familyRefresh(false);toast("Signed in to LifeHub");
 }
 async function familySignUp(){
   const name=document.getElementById("familySignupName").value.trim();
-  const email=document.getElementById("familySignupEmail").value.trim();
+  const email=document.getElementById("familySignupEmail").value.trim().toLowerCase();
   const password=document.getElementById("familySignupPassword").value;
+  if(name.length<2||password.length<8){toast("Use a display name and a password with at least 8 characters.");return;}
   const {data,error}=await familyClient.auth.signUp({email,password,options:{data:{display_name:name}}});
-  if(error){toast(error.message||"Could not create account");return;}
-  if(data.session){await familyRefresh(false);toast("LifeHub account created");}
-  else toast("Check the email to confirm the account, then return and sign in.");
+  if(error){toast(familyAuthErrorMessage(error));return;}
+  if(data.session){familyPendingEmail="";await familyRefresh(false);toast("LifeHub account created");return;}
+  familyPendingEmail=email;familyPendingName=name;render();toast("Account request received. Send or enter the email verification code below.");
+}
+async function familyResendCode(){
+  const email=familyPendingEmail||document.getElementById("familySignupEmail")?.value.trim().toLowerCase()||document.getElementById("familyLoginEmail")?.value.trim().toLowerCase();
+  if(!email){toast("Enter your email address first.");return;}
+  const {error}=await familyClient.auth.resend({type:"signup",email});
+  if(error){toast(familyAuthErrorMessage(error));return;}
+  familyPendingEmail=email;render();toast("Verification email requested. Check Inbox and Spam/Junk.");
+}
+async function familyVerifyCode(form){
+  form.preventDefault();
+  const token=document.getElementById("familyVerifyCode")?.value.trim();
+  if(!familyPendingEmail||!token){toast("Enter the code from your email.");return;}
+  const {data,error}=await familyClient.auth.verifyOtp({email:familyPendingEmail,token,type:"email"});
+  if(error){toast(familyAuthErrorMessage(error));return;}
+  familyPendingEmail="";familyPendingName="";
+  if(data.session){await familyRefresh(false);toast("Email verified. Welcome to LifeHub!");}
+  else{render();toast("Email verified. Sign in to continue.");}
+}
+async function familySaveProfile(form){
+  form.preventDefault();
+  if(!familyUser||!familyClient)return;
+  const name=document.getElementById("familyDisplayName")?.value.trim();
+  if(!name||name.length<2){toast("Display name must be at least 2 characters.");return;}
+  const {error}=await familyClient.from("lifehub_profiles").update({display_name:name}).eq("id",familyUser.id);
+  if(error){toast(familyAuthErrorMessage(error));return;}
+  const {error:metaError}=await familyClient.auth.updateUser({data:{display_name:name}});
+  await familyRefresh(false);
+  toast(metaError?"Profile saved.":"Family profile updated.");
 }
 async function familySignOut(){
   if(!familyClient)return;
@@ -374,8 +418,8 @@ function timerTick(){if(!data.focus.end)return;let n=left();if(n<=0){clearInterv
 function setMode(m){clearInterval(timer);timer=null;if(!DUR[m])return;data.focus.mode=m;data.focus.left=DUR[m];data.focus.end=0;save();render()}
 function timerToggle(){if(data.focus.end>Date.now()){data.focus.left=left();data.focus.end=0;clearInterval(timer);timer=null}else{let n=left()||DUR[data.focus.mode];data.focus.left=n;data.focus.end=Date.now()+n*1000;timer=setInterval(timerTick,300)}save();updateTimer()}
 function timerReset(){clearInterval(timer);timer=null;data.focus.end=0;data.focus.left=DUR[data.focus.mode]||1500;save();updateTimer()}
-main.addEventListener("click",e=>{let v=e.target.closest("[data-view]");if(v){go(v.dataset.view);return}let b=e.target.closest("[data-action]");if(!b)return;let a=b.dataset.action,di=b.dataset.id;if(a==="task-toggle")taskToggle(di);else if(a==="task-delete"){data.tasks=data.tasks.filter(t=>t.id!==di);save();render();toast("Task removed")}else if(a==="filter"){filter=b.dataset.filter;render()}else if(a==="habit-toggle")habitToggle(di);else if(a==="habit-add")addHabitSheet();else if(a==="note-new"){let n={id:id(),title:"Untitled note",text:""};data.notes.unshift(n);data.activeNote=n.id;save();render();setTimeout(()=>document.getElementById("noteTitle")?.focus(),50)}else if(a==="note-select"){data.activeNote=di;save();render()}else if(a==="note-delete"){if(confirm("Delete this note?")){data.notes=data.notes.filter(x=>x.id!==di);data.activeNote=data.notes[0]?.id||null;save();render();toast("Note deleted")}}else if(a==="mode")setMode(b.dataset.mode);else if(a==="timer-toggle")timerToggle();else if(a==="timer-reset")timerReset();else if(a==="explore-locate")requestExploreLocation();else if(a==="explore-weather")loadExploreWeather();else if(a==="map-street")setExploreMapMode("street");else if(a==="map-satellite")setExploreMapMode("satellite");else if(a==="map-radar")setExploreMapMode("radar");else if(a==="place-filter"){nearbyFilter=b.dataset.filter;renderNearbyPlaces()}else if(a==="family-signout")familySignOut();else if(a==="family-enable-alerts")familyEnableAlerts();else if(a==="family-message-read")familyUpdateMessage(di,"read");else if(a==="family-message-approve")familyUpdateMessage(di,"approved");else if(a==="family-message-decline")familyUpdateMessage(di,"declined")});
-main.addEventListener("submit",e=>{if(e.target.id==="taskForm"){e.preventDefault();addTask(document.getElementById("taskInput").value);document.getElementById("taskInput")?.focus()}if(e.target.id==="habitForm"){e.preventDefault();let n=document.getElementById("habitInput").value.trim();if(n){data.habits.push({id:id(),name:n,dates:[]});save();closeSheet();render();toast("Habit added")}}if(e.target.id==="familyLoginForm"){e.preventDefault();familySignIn()}if(e.target.id==="familySignupForm"){e.preventDefault();familySignUp()}if(e.target.id==="familyMessageForm"){familySendMessage(e.target)}});
+main.addEventListener("click",e=>{let v=e.target.closest("[data-view]");if(v){go(v.dataset.view);return}let b=e.target.closest("[data-action]");if(!b)return;let a=b.dataset.action,di=b.dataset.id;if(a==="task-toggle")taskToggle(di);else if(a==="task-delete"){data.tasks=data.tasks.filter(t=>t.id!==di);save();render();toast("Task removed")}else if(a==="filter"){filter=b.dataset.filter;render()}else if(a==="habit-toggle")habitToggle(di);else if(a==="habit-add")addHabitSheet();else if(a==="note-new"){let n={id:id(),title:"Untitled note",text:""};data.notes.unshift(n);data.activeNote=n.id;save();render();setTimeout(()=>document.getElementById("noteTitle")?.focus(),50)}else if(a==="note-select"){data.activeNote=di;save();render()}else if(a==="note-delete"){if(confirm("Delete this note?")){data.notes=data.notes.filter(x=>x.id!==di);data.activeNote=data.notes[0]?.id||null;save();render();toast("Note deleted")}}else if(a==="mode")setMode(b.dataset.mode);else if(a==="timer-toggle")timerToggle();else if(a==="timer-reset")timerReset();else if(a==="explore-locate")requestExploreLocation();else if(a==="explore-weather")loadExploreWeather();else if(a==="map-street")setExploreMapMode("street");else if(a==="map-satellite")setExploreMapMode("satellite");else if(a==="map-radar")setExploreMapMode("radar");else if(a==="place-filter"){nearbyFilter=b.dataset.filter;renderNearbyPlaces()}else if(a==="family-signout")familySignOut();else if(a==="family-enable-alerts")familyEnableAlerts();else if(a==="family-refresh")familyRefresh(false);else if(a==="family-resend-code")familyResendCode();else if(a==="family-message-read")familyUpdateMessage(di,"read");else if(a==="family-message-approve")familyUpdateMessage(di,"approved");else if(a==="family-message-decline")familyUpdateMessage(di,"declined")});
+main.addEventListener("submit",e=>{if(e.target.id==="taskForm"){e.preventDefault();addTask(document.getElementById("taskInput").value);document.getElementById("taskInput")?.focus()}if(e.target.id==="habitForm"){e.preventDefault();let n=document.getElementById("habitInput").value.trim();if(n){data.habits.push({id:id(),name:n,dates:[]});save();closeSheet();render();toast("Habit added")}}if(e.target.id==="familyLoginForm"){e.preventDefault();familySignIn()}if(e.target.id==="familySignupForm"){e.preventDefault();familySignUp()}if(e.target.id==="familyVerifyForm"){familyVerifyCode(e.target)}if(e.target.id==="familyProfileForm"){familySaveProfile(e.target)}if(e.target.id==="familyMessageForm"){familySendMessage(e.target)}});
 main.addEventListener("input",e=>{if(e.target.id==="noteTitle"||e.target.id==="noteText"){let n=activeNote();if(!n)return;if(e.target.id==="noteTitle")n.title=e.target.value||"Untitled note";else n.text=e.target.value;let c=document.getElementById("noteCount");if(c)c.textContent=(n.text||"").length+" characters";let s=document.getElementById("noteSaved");if(s)s.textContent="Saving…";clearTimeout(noteTimer);noteTimer=setTimeout(()=>{save();let z=document.getElementById("noteSaved");if(z)z.textContent="Saved on this device";document.querySelectorAll(".note-tab").forEach((el,i)=>{if(data.notes[i]?.id===n.id)el.textContent=n.title||"Untitled"})},350)}});
 document.querySelectorAll(".nav button").forEach(b=>b.addEventListener("click",()=>go(b.dataset.view)));
 document.getElementById("themeBtn").addEventListener("click",()=>{data.theme=data.theme==="dark"?"light":"dark";save();setTheme();toast(data.theme==="dark"?"Dark theme on":"Light theme on")});
