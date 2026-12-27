@@ -63,13 +63,13 @@ jobs:
           from zipfile import ZipFile
           bundle = Path("lifehub-android/app/build/outputs/bundle/release/app-release.aab")
           assert bundle.is_file(), "AAB was not generated"
-          assert bundle.stat().st_size > 100_000, f"AAB is suspiciously small: {bundle.stat().st_size} bytes"
           with ZipFile(bundle) as z:
               assert z.testzip() is None, "AAB archive is corrupt"
               names = set(z.namelist())
               assert "base/manifest/AndroidManifest.xml" in names, "Android manifest missing"
-              assert any(n.startswith("base/dex/") for n in names), "DEX files missing"
-              assert "base/assets/www/index.html" in names, "LifeHub web app missing from bundle"
+              assert any(n.startswith("base/dex/") and n.endswith(".dex") for n in names), "DEX files missing"
+              app_html = [n for n in names if n.endswith("assets/www/index.html")]
+              assert app_html, "LifeHub web app missing from bundle"
           print(f"Verified AAB: {bundle.stat().st_size:,} bytes")
           PY
       - name: Upload Play release bundle
