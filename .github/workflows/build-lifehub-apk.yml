@@ -1,7 +1,7 @@
 name: Build LifeHub Android APK
 on:
   push:
-    branches: [main]
+    branches: [main, fix/lifehub-family-email-verification]
     paths:
       - "lifehub/**"
       - "lifehub-android/**"
