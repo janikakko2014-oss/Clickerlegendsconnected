@@ -1,7 +1,7 @@
 name: Build LifeHub Android APK
 on:
   push:
-    branches: [main]
+    branches: [main, feature/lifehub-native-android-upgrade]
     paths:
       - "lifehub/**"
       - "lifehub-android/**"
@@ -36,6 +36,9 @@ jobs:
           mkdir -p lifehub-android/app/src/main/assets/www
           cp -R lifehub/. lifehub-android/app/src/main/assets/www/
           test -s lifehub-android/app/src/main/assets/www/index.html
+      - name: Run Android unit tests
+        working-directory: lifehub-android
+        run: gradle --no-daemon --stacktrace :app:testDebugUnitTest
       - name: Build debug APK
         working-directory: lifehub-android
         run: gradle --no-daemon --stacktrace :app:assembleDebug
