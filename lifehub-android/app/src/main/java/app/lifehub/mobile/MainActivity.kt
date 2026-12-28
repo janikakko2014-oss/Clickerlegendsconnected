@@ -30,12 +30,18 @@ import java.time.LocalDate
 private const val LIFEHUB_ASSET_PREFIX = "file:///android_asset/www/"
 
 internal fun isTrustedLifeHubUrl(url: String): Boolean {
-    val uri = android.net.Uri.parse(url)
-    if (uri.scheme != "file" || uri.authority != null) return false
-    val path = android.net.Uri.decode(uri.encodedPath ?: return false)
-    if (!path.startsWith("/android_asset/www/")) return false
-    if (path.split('/').any { it == "." || it == ".." }) return false
-    return uri.query == null && uri.fragment == null
+    return try {
+        val uri = java.net.URI(url)
+        val path = uri.path ?: return false
+        uri.scheme == "file" &&
+            uri.rawAuthority == null &&
+            path.startsWith("/android_asset/www/") &&
+            path.split('/').none { it == "." || it == ".." } &&
+            uri.rawQuery == null &&
+            uri.rawFragment == null
+    } catch (_: Exception) {
+        false
+    }
 }
 
 class MainActivity : Activity(), SensorEventListener {
