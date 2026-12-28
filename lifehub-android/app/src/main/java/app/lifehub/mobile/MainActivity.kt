@@ -1,5 +1,10 @@
 package app.lifehub.mobile
 
+private const val LIFEHUB_ASSET_PREFIX = "file:///android_asset/www/"
+
+internal fun isTrustedLifeHubUrl(url: String): Boolean =
+    url.startsWith(LIFEHUB_ASSET_PREFIX) && !url.contains("..")
+
 import android.Manifest
 import android.app.Activity
 import android.app.Notification
@@ -71,9 +76,44 @@ class MainActivity : Activity(), SensorEventListener {
                 cacheMode = WebSettings.LOAD_DEFAULT
                 if (Build.VERSION.SDK_INT >= 26) safeBrowsingEnabled = true
             }
-            webViewClient = WebViewClient()
+            webViewClient = object : WebViewClient() {
+                override fun shouldOverrideUrlLoading(view: WebView, request: android.webkit.WebResourceRequest): Boolean {
+                    if (!request.isForMainFrame) return false
+                    val target = request.url
+                    val url = target.toString()
+                    if (isTrustedLifeHubUrl(url)) return false
+
+                    // Never let remote pages run inside the WebView that owns the native bridge.
+                    if (target.scheme == "https" || target.scheme == "http") {
+                        try {
+                            startActivity(Intent(Intent.ACTION_VIEW, target))
+                        } catch (_: Exception) {
+                            // Ignore links that have no installed handler.
+                        }
+                    }
+                    return true
+                }
+
+                @Suppress("DEPRECATION")
+                override fun shouldOverrideUrlLoading(view: WebView, url: String): Boolean {
+                    if (isTrustedLifeHubUrl(url)) return false
+                    val target = android.net.Uri.parse(url)
+                    if (target.scheme == "https" || target.scheme == "http") {
+                        try {
+                            startActivity(Intent(Intent.ACTION_VIEW, target))
+                        } catch (_: Exception) {
+                            // Ignore links that have no installed handler.
+                        }
+                    }
+                    return true
+                }
+            }
             webChromeClient = object : WebChromeClient() {
                 override fun onGeolocationPermissionsShowPrompt(origin: String, callback: GeolocationPermissions.Callback) {
+                    if (!isTrustedLifeHubUrl(origin)) {
+                        callback.invoke(origin, false, false)
+                        return
+                    }
                     val fine = checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
                     val coarse = checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED
                     if (fine || coarse) callback.invoke(origin, true, false)
