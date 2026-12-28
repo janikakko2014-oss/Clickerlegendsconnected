@@ -2,8 +2,14 @@ package app.lifehub.mobile
 
 private const val LIFEHUB_ASSET_PREFIX = "file:///android_asset/www/"
 
-internal fun isTrustedLifeHubUrl(url: String): Boolean =
-    url.startsWith(LIFEHUB_ASSET_PREFIX) && !url.contains("..")
+internal fun isTrustedLifeHubUrl(url: String): Boolean {
+    val uri = android.net.Uri.parse(url)
+    if (uri.scheme != "file" || uri.authority != null) return false
+    val path = android.net.Uri.decode(uri.encodedPath ?: return false)
+    if (!path.startsWith("/android_asset/www/")) return false
+    if (path.split('/').any { it == "." || it == ".." }) return false
+    return uri.query == null && uri.fragment == null
+}
 
 import android.Manifest
 import android.app.Activity
