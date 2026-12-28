@@ -41,11 +41,23 @@ jobs:
           node <<'NODE'
           const fs = require("node:fs");
           const html = fs.readFileSync("lifehub-android/app/src/main/assets/www/index.html", "utf8");
-          const scripts = [...html.matchAll(/<script\\b([^>]*)>([\\s\\S]*?)<\\/script>/gi)]
-            .filter(match => !/\\bsrc\\s*=/.test(match[1]) && match[2].trim());
+          const scripts = [];
+          let cursor = 0;
+          while (true) {
+            const open = html.indexOf("<script", cursor);
+            if (open < 0) break;
+            const tagEnd = html.indexOf(">", open);
+            if (tagEnd < 0) throw new Error("Unclosed script tag");
+            const close = html.indexOf("</script>", tagEnd);
+            if (close < 0) throw new Error("Unclosed inline script");
+            const tag = html.slice(open, tagEnd + 1);
+            const body = html.slice(tagEnd + 1, close);
+            if (!tag.includes("src=") && body.trim()) scripts.push(body);
+            cursor = close + 9;
+          }
           if (!scripts.length) throw new Error("No inline application scripts were found");
-          scripts.forEach((match, index) => {
-            try { new Function(match[2]); }
+          scripts.forEach((script, index) => {
+            try { new Function(script); }
             catch (error) { throw new Error("Inline script " + (index + 1) + ": " + error.message); }
           });
           console.log("Validated " + scripts.length + " inline script(s).");
