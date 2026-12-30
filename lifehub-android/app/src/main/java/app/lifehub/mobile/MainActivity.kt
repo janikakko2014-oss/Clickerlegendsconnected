@@ -5,6 +5,8 @@ import android.app.Activity
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -225,6 +227,17 @@ class MainActivity : Activity(), SensorEventListener {
     }
 
     inner class LifeHubBridge {
+        @JavascriptInterface fun copyText(value: String): Boolean {
+            val text = value.take(64).trim()
+            if (text.isEmpty()) return false
+            return try {
+                val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                clipboard.setPrimaryClip(ClipData.newPlainText("LifeHub invite code", text))
+                true
+            } catch (_: Exception) {
+                false
+            }
+        }
         @JavascriptInterface fun setDarkMode(enabled: Boolean) { runOnUiThread { applySystemBars(enabled) } }
         @JavascriptInterface fun shareText(title: String, text: String) {
             runOnUiThread {
