@@ -1,7 +1,7 @@
 name: Build LifeHub Android APK
 on:
   push:
-    branches: [main]
+    branches: [main, feature/lifehub-native-android-upgrade]
     paths:
       - "lifehub/**"
       - "lifehub-android/**"
@@ -36,6 +36,42 @@ jobs:
           mkdir -p lifehub-android/app/src/main/assets/www
           cp -R lifehub/. lifehub-android/app/src/main/assets/www/
           test -s lifehub-android/app/src/main/assets/www/index.html
+      - name: Check bundled JavaScript syntax
+        run: |
+          node <<'NODE'
+          const fs = require("node:fs");
+          const html = fs.readFileSync("lifehub-android/app/src/main/assets/www/index.html", "utf8");
+          const kotlin = fs.readFileSync("lifehub-android/app/src/main/java/app/lifehub/mobile/MainActivity.kt", "utf8");
+          for (const required of ["familyPendingInviteCode", "familyInviteCodeDisplay", 'data-action="family-copy-code"', "function familyCopyInviteCode()", "family-hero-stats", "family-overview-row"]) {
+            if (!html.includes(required)) throw new Error("Missing invite-code UI feature: " + required);
+          }
+          if (!kotlin.includes("@JavascriptInterface fun copyText(value: String): Boolean")) {
+            throw new Error("Native Android clipboard bridge is missing");
+          }
+          const scripts = [];
+          let cursor = 0;
+          while (true) {
+            const open = html.indexOf("<script", cursor);
+            if (open < 0) break;
+            const tagEnd = html.indexOf(">", open);
+            if (tagEnd < 0) throw new Error("Unclosed script tag");
+            const close = html.indexOf("</script>", tagEnd);
+            if (close < 0) throw new Error("Unclosed inline script");
+            const tag = html.slice(open, tagEnd + 1);
+            const body = html.slice(tagEnd + 1, close);
+            if (!tag.includes("src=") && body.trim()) scripts.push(body);
+            cursor = close + 9;
+          }
+          if (!scripts.length) throw new Error("No inline application scripts were found");
+          scripts.forEach((script, index) => {
+            try { new Function(script); }
+            catch (error) { throw new Error("Inline script " + (index + 1) + ": " + error.message); }
+          });
+          console.log("Validated " + scripts.length + " inline script(s).");
+          NODE
+      - name: Run Android unit tests
+        working-directory: lifehub-android
+        run: gradle --no-daemon --stacktrace :app:testDebugUnitTest
       - name: Build debug APK
         working-directory: lifehub-android
         run: gradle --no-daemon --stacktrace :app:assembleDebug

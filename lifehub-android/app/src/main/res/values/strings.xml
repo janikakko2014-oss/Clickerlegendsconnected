@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">LifeHub</string>
+    <string name="lifehub_widget_description">LifeHub clock and daily steps</string>
+</resources>
