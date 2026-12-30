@@ -90,6 +90,7 @@ body.dark .clock-card{box-shadow:0 18px 38px #0005}
 .family-status{display:inline-flex;align-items:center;border-radius:20px;padding:5px 8px;background:var(--blueSoft);color:var(--blue);font-size:9px;font-weight:900;white-space:nowrap}
 .family-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}.family-actions button{padding:8px 11px;font-size:10px}
 .family-note{font-size:11px;color:var(--muted);line-height:1.6}
+.family-code-card{border:1px solid var(--blue);box-shadow:0 12px 30px #4163eb18}.family-code-value{font-size:21px!important;font-weight:900;letter-spacing:.13em;text-align:center;min-height:58px;color:var(--blue)!important;user-select:all;-webkit-user-select:all;-webkit-touch-callout:default}
 body.dark .family-hero{background:linear-gradient(135deg,#26396f,#3855ac)}
 /* LifeHub Explore */
 .nav{grid-template-columns:repeat(7,minmax(0,1fr))}
@@ -200,6 +201,7 @@ const familyClient = window.supabase && window.supabase.createClient
 let familyUser=null,familyProfile=null,familyAdmin=false,familyOwner=false,familyRole=null,familyId=null,familyName=null;
 let familyProfiles=[],familyMessages=[],familyInvites=[],familyEvents=[],familyUnreadCount=0;
 let familyChannel=null,familyChannelUser=null,familyAuthBound=false,familyRefreshing=false;
+let familyPendingInviteCode=null;
 
 function familyRoleLabel(role){
   return role==="owner"?"Family Admin":role==="parent"?"Parent":"Child";
@@ -241,6 +243,10 @@ function family(){
       +(familyInvites.length?'<div style="margin-top:14px"><b>Active invites</b>'+familyInvites.map(i=>'<div class="family-member"><div class="family-member-info"><b>'+esc(i.invited_email||'Anyone with code')+'</b><small>'+esc(familyRoleLabel(i.role))+' · expires '+esc(familyDate(i.expires_at))+'</small></div><button class="danger" data-action="family-revoke-invite" data-id="'+esc(i.invite_id)+'">Revoke</button></div>').join("")+'</div>':'')+'</section>'
     :'';
 
+  const inviteCodePanel=familyPendingInviteCode
+    ?'<section class="card family-code-card"><div class="head"><div><h2>'+ic("key")+' Your new invite code</h2><div class="sub">Give this code to the person you are inviting.</div></div></div><input id="familyInviteCodeDisplay" class="input family-code-value" type="text" value="'+esc(familyPendingInviteCode)+'" readonly spellcheck="false" autocapitalize="off" autocomplete="off"><button class="primary full" data-action="family-copy-code" type="button">'+ic("copy")+' Copy invite code</button><button class="secondary full" style="margin-top:8px" data-action="family-dismiss-code" type="button">Done</button><p class="family-note">If copying does not work, press and hold the code above and choose Copy. This code is shown only once and expires in 7 days.</p></section>'
+    :'';
+
   const management=familyOwner?'<section class="card"><div class="head"><div><h2>'+ic("settings")+' Member controls</h2><div class="sub">Only the Family Admin can change roles or remove members.</div></div></div>'+memberRows+'</section>':'<section class="card"><div class="head"><div><h2>'+ic("family")+' Family members</h2><div class="sub">'+familyProfiles.length+' member'+(familyProfiles.length===1?'':'s')+'</div></div><span class="family-status">'+esc(role)+'</span></div>'+memberRows+'</section>';
 
   const messagePanel=familyAdmin
@@ -253,7 +259,7 @@ function family(){
 
   return hero
     +'<section class="card"><div class="head"><div><h2>'+ic("family")+' '+esc(familyName||"Your Family")+'</h2><div class="sub">'+esc(familyProfile?.display_name||"LifeHub member")+' · '+esc(role)+'</div></div><button class="secondary" data-action="family-refresh">Refresh</button></div><button class="secondary full" data-action="family-enable-alerts">'+ic("spark")+' Enable phone alerts</button><p class="family-note">Live alerts work while LifeHub is open and connected. Background push alerts require a separate push-notification service.</p></section>'
-    +management+inviteForm+messagePanel
+    +management+inviteForm+inviteCodePanel+messagePanel
     +'<section class="card"><div class="head"><div><h2>'+ic("book")+' Inbox</h2><div class="sub">'+incoming.length+' received message'+(incoming.length===1?'':'s')+'</div></div></div>'+familyMessageList(incoming,true)+'</section>'
     +(familyAdmin?'<section class="card"><div class="head"><div><h2>'+ic("arrow")+' Sent messages</h2><div class="sub">'+sent.length+' sent</div></div></div>'+familyMessageList(sent,false)+'</section>':'')
     +audit
@@ -410,16 +416,52 @@ async function familyJoin(form){
 async function familyCreateInvite(form){
   form.preventDefault();
   if(!familyAdmin||!familyId)return;
-  const email=document.getElementById("familyInviteEmail")?.value.trim()||null;
-  const role=document.getElementById("familyInviteRole")?.value||"member";
-  const {data,error}=await familyClient.rpc("lifehub_create_invite",{p_email:email,p_role:role});
-  if(error){toast(error.message||"Could not create invite");return;}
-  const code=data?.invite_code||"";
-  await familyRefresh(true);
-  if(code){
-    try{await navigator.clipboard.writeText(code);toast("Invite code copied: "+code);}
-    catch(e){window.prompt("Copy this one-use invite code",code);}
-  }else toast("Invite created");
+  const submit=form.querySelector('button[type="submit"]');
+  if(submit){submit.disabled=true;submit.textContent="Creating invite…";}
+  try{
+    const email=document.getElementById("familyInviteEmail")?.value.trim()||null;
+    const role=document.getElementById("familyInviteRole")?.value||"member";
+    const {data,error}=await familyClient.rpc("lifehub_create_invite",{p_email:email,p_role:role});
+    if(error)throw error;
+    const code=typeof data?.invite_code==="string"?data.invite_code.trim():"";
+    if(!code)throw new Error("The server did not return an invite code. No code was displayed or copied.");
+    familyPendingInviteCode=code;
+    await familyRefresh(true);
+    if(view==="family")render();
+    toast("Invite created. Your code is displayed below.");
+  }catch(error){
+    toast(error?.message||"Could not create invite");
+  }finally{
+    if(submit){submit.disabled=false;submit.textContent="Generate secure invite code";}
+  }
+}
+async function familyCopyInviteCode(){
+  const code=familyPendingInviteCode;
+  if(!code){toast("No invite code to copy");return;}
+  try{
+    if(window.LifeHubNative&&typeof window.LifeHubNative.copyText==="function"){
+      if(window.LifeHubNative.copyText(code)){toast("Invite code copied");return;}
+    }
+    if(navigator.clipboard&&typeof navigator.clipboard.writeText==="function"){
+      await navigator.clipboard.writeText(code);
+      toast("Invite code copied");
+      return;
+    }
+  }catch(error){console.warn("Clipboard API unavailable",error);}
+  const field=document.getElementById("familyInviteCodeDisplay");
+  if(field){
+    field.focus();
+    field.select();
+    field.setSelectionRange(0,field.value.length);
+    let copied=false;
+    try{copied=document.execCommand("copy");}catch(error){copied=false;}
+    if(copied)toast("Invite code copied");
+    else toast("Press and hold the code above, then tap Copy");
+  }else toast("Invite code is shown on screen. Press and hold it to copy.");
+}
+function familyDismissInviteCode(){
+  familyPendingInviteCode=null;
+  render();
 }
 async function familyChangeRole(userId,role){
   if(!familyOwner)return;
@@ -484,7 +526,7 @@ function timerTick(){if(!data.focus.end)return;let n=left();if(n<=0){clearInterv
 function setMode(m){clearInterval(timer);timer=null;if(!DUR[m])return;data.focus.mode=m;data.focus.left=DUR[m];data.focus.end=0;save();render()}
 function timerToggle(){if(data.focus.end>Date.now()){data.focus.left=left();data.focus.end=0;clearInterval(timer);timer=null}else{let n=left()||DUR[data.focus.mode];data.focus.left=n;data.focus.end=Date.now()+n*1000;timer=setInterval(timerTick,300)}save();updateTimer()}
 function timerReset(){clearInterval(timer);timer=null;data.focus.end=0;data.focus.left=DUR[data.focus.mode]||1500;save();updateTimer()}
-main.addEventListener("click",e=>{let v=e.target.closest("[data-view]");if(v){go(v.dataset.view);return}let b=e.target.closest("[data-action]");if(!b)return;let a=b.dataset.action,di=b.dataset.id;if(a==="task-toggle")taskToggle(di);else if(a==="task-delete"){data.tasks=data.tasks.filter(t=>t.id!==di);save();render();toast("Task removed")}else if(a==="filter"){filter=b.dataset.filter;render()}else if(a==="habit-toggle")habitToggle(di);else if(a==="habit-add")addHabitSheet();else if(a==="note-new"){let n={id:id(),title:"Untitled note",text:""};data.notes.unshift(n);data.activeNote=n.id;save();render();setTimeout(()=>document.getElementById("noteTitle")?.focus(),50)}else if(a==="note-select"){data.activeNote=di;save();render()}else if(a==="note-delete"){if(confirm("Delete this note?")){data.notes=data.notes.filter(x=>x.id!==di);data.activeNote=data.notes[0]?.id||null;save();render();toast("Note deleted")}}else if(a==="mode")setMode(b.dataset.mode);else if(a==="timer-toggle")timerToggle();else if(a==="timer-reset")timerReset();else if(a==="explore-locate")requestExploreLocation();else if(a==="explore-weather")loadExploreWeather();else if(a==="map-street")setExploreMapMode("street");else if(a==="map-satellite")setExploreMapMode("satellite");else if(a==="map-radar")setExploreMapMode("radar");else if(a==="place-filter"){nearbyFilter=b.dataset.filter;renderNearbyPlaces()}else if(a==="family-signout")familySignOut();else if(a==="family-enable-alerts")familyEnableAlerts();else if(a==="family-refresh")familyRefresh(false);else if(a==="family-role")familyChangeRole(di,b.dataset.role);else if(a==="family-remove")familyRemoveMember(di);else if(a==="family-revoke-invite")familyRevokeInvite(di);else if(a==="family-message-read")familyUpdateMessage(di,"read");else if(a==="family-message-approve")familyUpdateMessage(di,"approved");else if(a==="family-message-decline")familyUpdateMessage(di,"declined")});
+main.addEventListener("click",e=>{let v=e.target.closest("[data-view]");if(v){go(v.dataset.view);return}let b=e.target.closest("[data-action]");if(!b)return;let a=b.dataset.action,di=b.dataset.id;if(a==="task-toggle")taskToggle(di);else if(a==="task-delete"){data.tasks=data.tasks.filter(t=>t.id!==di);save();render();toast("Task removed")}else if(a==="filter"){filter=b.dataset.filter;render()}else if(a==="habit-toggle")habitToggle(di);else if(a==="habit-add")addHabitSheet();else if(a==="note-new"){let n={id:id(),title:"Untitled note",text:""};data.notes.unshift(n);data.activeNote=n.id;save();render();setTimeout(()=>document.getElementById("noteTitle")?.focus(),50)}else if(a==="note-select"){data.activeNote=di;save();render()}else if(a==="note-delete"){if(confirm("Delete this note?")){data.notes=data.notes.filter(x=>x.id!==di);data.activeNote=data.notes[0]?.id||null;save();render();toast("Note deleted")}}else if(a==="mode")setMode(b.dataset.mode);else if(a==="timer-toggle")timerToggle();else if(a==="timer-reset")timerReset();else if(a==="explore-locate")requestExploreLocation();else if(a==="explore-weather")loadExploreWeather();else if(a==="map-street")setExploreMapMode("street");else if(a==="map-satellite")setExploreMapMode("satellite");else if(a==="map-radar")setExploreMapMode("radar");else if(a==="place-filter"){nearbyFilter=b.dataset.filter;renderNearbyPlaces()}else if(a==="family-signout")familySignOut();else if(a==="family-enable-alerts")familyEnableAlerts();else if(a==="family-copy-code")familyCopyInviteCode();else if(a==="family-dismiss-code")familyDismissInviteCode();else if(a==="family-refresh")familyRefresh(false);else if(a==="family-role")familyChangeRole(di,b.dataset.role);else if(a==="family-remove")familyRemoveMember(di);else if(a==="family-revoke-invite")familyRevokeInvite(di);else if(a==="family-message-read")familyUpdateMessage(di,"read");else if(a==="family-message-approve")familyUpdateMessage(di,"approved");else if(a==="family-message-decline")familyUpdateMessage(di,"declined")});
 main.addEventListener("submit",e=>{if(e.target.id==="taskForm"){e.preventDefault();addTask(document.getElementById("taskInput").value);document.getElementById("taskInput")?.focus()}if(e.target.id==="habitForm"){e.preventDefault();let n=document.getElementById("habitInput").value.trim();if(n){data.habits.push({id:id(),name:n,dates:[]});save();closeSheet();render();toast("Habit added")}}if(e.target.id==="familyLoginForm"){e.preventDefault();familySignIn()}if(e.target.id==="familySignupForm"){e.preventDefault();familySignUp()}if(e.target.id==="familyMessageForm"){familySendMessage(e.target)}if(e.target.id==="familyCreateForm"){familyCreate(e.target)}if(e.target.id==="familyJoinForm"){familyJoin(e.target)}if(e.target.id==="familyInviteForm"){familyCreateInvite(e.target)}});
 main.addEventListener("input",e=>{if(e.target.id==="noteTitle"||e.target.id==="noteText"){let n=activeNote();if(!n)return;if(e.target.id==="noteTitle")n.title=e.target.value||"Untitled note";else n.text=e.target.value;let c=document.getElementById("noteCount");if(c)c.textContent=(n.text||"").length+" characters";let s=document.getElementById("noteSaved");if(s)s.textContent="Saving…";clearTimeout(noteTimer);noteTimer=setTimeout(()=>{save();let z=document.getElementById("noteSaved");if(z)z.textContent="Saved on this device";document.querySelectorAll(".note-tab").forEach((el,i)=>{if(data.notes[i]?.id===n.id)el.textContent=n.title||"Untitled"})},350)}});
 document.querySelectorAll(".nav button").forEach(b=>b.addEventListener("click",()=>go(b.dataset.view)));
