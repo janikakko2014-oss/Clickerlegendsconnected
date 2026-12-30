@@ -41,6 +41,13 @@ jobs:
           node <<'NODE'
           const fs = require("node:fs");
           const html = fs.readFileSync("lifehub-android/app/src/main/assets/www/index.html", "utf8");
+          const kotlin = fs.readFileSync("lifehub-android/app/src/main/java/app/lifehub/mobile/MainActivity.kt", "utf8");
+          for (const required of ["familyPendingInviteCode", "familyInviteCodeDisplay", "data-action=\\"family-copy-code\\"", "function familyCopyInviteCode()"]) {
+            if (!html.includes(required)) throw new Error("Missing invite-code UI feature: " + required);
+          }
+          if (!kotlin.includes("@JavascriptInterface fun copyText(value: String): Boolean")) {
+            throw new Error("Native Android clipboard bridge is missing");
+          }
           const scripts = [];
           let cursor = 0;
           while (true) {
